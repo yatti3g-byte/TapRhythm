@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TapRhythm</title>
+  <meta name="description" content="TapRhythm — タップだけで続ける、家族の生活リズム＆習慣クエスト" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Orbitron:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0a0e17;
+      --bg-card: #121929;
+      --bg-card-2: #182238;
+      --text-main: #eef4ff;
+      --text-sub: #8fa1c2;
+      --accent: #00f0ff;
+      --accent-2: #a855f7;
+      --accent-3: #10b981;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --border: rgba(0, 240, 255, 0.22);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --font-display: 'Orbitron', 'M PLUS Rounded 1c', sans-serif;
+      --font-body: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    body[data-theme="pastel"] {
+      --bg-main: #fdf7f8;
+      --bg-card: #ffffff;
+      --bg-card-2: #fff1f4;
+      --text-main: #43323b;
+      --text-sub: #947a87;
+      --accent: #e57399;
+      --accent-2: #76b8a5;
+      --accent-3: #68b5a0;
+      --warn: #eab308;
+      --danger: #ef6461;
+      --border: rgba(229, 115, 153, 0.22);
+      --shadow: 0 8px 22px rgba(229, 115, 153, 0.12);
+      --radius: 22px;
+      --font-display: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+      --font-body: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    body[data-theme="dreamy"] {
+      --bg-main: #f5f0ff;
+      --bg-card: #ffffff;
+      --bg-card-2: #f0e8ff;
+      --text-main: #3b2d59;
+      --text-sub: #8874ad;
+      --accent: #9b5de5;
+      --accent-2: #f15bb5;
+      --accent-3: #00bbf9;
+      --warn: #fee440;
+      --danger: #ff595e;
+      --border: rgba(155, 93, 229, 0.24);
+      --shadow: 0 10px 24px rgba(155, 93, 229, 0.14);
+      --radius: 24px;
+      --font-display: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+      --font-body: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    body[data-theme="natural"] {
+      --bg-main: #f4f1ea;
+      --bg-card: #fffdf9;
+      --bg-card-2: #ebe6da;
+      --text-main: #2f362d;
+      --text-sub: #737c6e;
+      --accent: #5c8d67;
+      --accent-2: #c48b5a;
+      --accent-3: #4f7d58;
+      --warn: #d49b35;
+      --danger: #c95b4b;
+      --border: rgba(92, 141, 103, 0.22);
+      --shadow: 0 8px 20px rgba(47, 54, 45, 0.08);
+      --radius: 18px;
+      --font-display: 'M PLUS Rounded 1c', sans-serif;
+      --font-body: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      padding-bottom: 92px;
+      position: relative;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg-main) 88%, transparent);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-display);
+      color: var(--accent);
+    }
+
+    .stats-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .xp-wrap {
+      margin-top: 8px;
+    }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .xp-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 999px;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 16px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .date-btn {
+      border: none;
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .date-label {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .section {
+      margin: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .sleep-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sleep-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .sleep-time {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 8px;
+    }
+
+    .action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    body[data-theme="default"] .action-btn {
+      color: #061018;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.done {
+      background: var(--accent-3);
+      color: #ffffff;
+    }
+
+    .adjust-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tiny-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .sleep-summary {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card-2);
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .weight-val {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      min-width: 84px;
+      text-align: center;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .meal-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meal-btn.good {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent-3);
+    }
+
+    .meal-btn.normal {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+    }
+
+    .meal-btn.heavy {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--danger);
+    }
+
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quest-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .quest-card:active {
+      transform: scale(0.98);
+    }
+
+    .quest-card.completed {
+      background: color-mix(in srgb, var(--accent-3) 18%, var(--bg-card));
+      border-color: var(--accent-3);
+    }
+
+    .quest-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quest-icon {
+      font-size: 22px;
+    }
+
+    .quest-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .quest-card.completed .quest-name {
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .quest-xp {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--bg-card);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mood-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px 4px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mood-btn.active {
+      background: color-mix(in srgb, var(--accent) 22%, var(--bg-card));
+      border-color: var(--accent);
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .heat-1 { background: color-mix(in srgb, var(--accent) 25%, var(--bg-card)); }
+    .heat-2 { background: color-mix(in srgb, var(--accent) 52%, var(--bg-card)); color: #fff; }
+    .heat-3 { background: var(--accent); color: #fff; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-card {
+      border: 2px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .theme-card.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
+    }
+
+    .custom-quest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--bg-card-2);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    body[data-theme="default"] .cat-pill.active {
+      color: #061018;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .catalog-item {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      font-family: var(--font-body);
+    }
+
+    .catalog-item.added {
+      border-color: var(--accent-3);
+      background: color-mix(in srgb, var(--accent-3) 16%, var(--bg-card));
+    }
+
+    .xp-toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    body[data-theme="default"] .xp-toast {
+      color: #061018;
+    }
+
+    .xp-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -4px);
+    }
+  </style>
+</head>
+<body data-theme="default">
+  <div id="xpToast" class="xp-toast">+20 XP</div>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand">Tap<span>Rhythm</span></div>
+      <div class="top-row">
+        <div class="rank-badge">
+          <span id="lvLabel">LV.1</span>
+          <span id="rankTitle">ROOKIE</span>
+        </div>
+        <div class="stats-pills">
+          <div class="pill">🔥 <span id="streakCount">0</span></div>
+          <div class="pill">🛡️ <span id="shieldCount">0</span></div>
+          <button class="icon-btn" onclick="openThemeModal()" title="テーマ変更">🎨</button>
+          <button class="icon-btn" onclick="toggleSound()" id="soundBtn" title="サウンド">🔊</button>
+        </div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-meta">
+          <span id="xpUnitLabel">XP PROGRESS</span>
+          <span id="xpText">0 / 100 XP</span>
+        </div>
+        <div class="xp-bar-bg">
+          <div id="xpBar" class="xp-bar-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="tab-quest">
+      <div class="date-bar">
+        <button class="date-btn" onclick="shiftDate(-1)">‹</button>
+        <div class="date-label" id="currentDateLabel">今日</div>
+        <button class="date-btn" onclick="shiftDate(1)">›</button>
+      </div>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">💤 睡眠・生活リズム</div>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;" id="targetWakeLabel">目標 07:00</span>
+        </div>
+        <div class="sleep-grid">
+          <div class="sleep-box">
+            <div style="font-size:12px; font-weight:800;">☀️ 起床</div>
+            <div class="sleep-time" id="wakeTimeVal">--:--</div>
+            <button class="action-btn" id="wakeBtn" onclick="stampWake()">起きた！</button>
+            <div class="adjust-row">
+              <button class="tiny-btn" onclick="adjustTime('wake', -15)">-15m</button>
+              <button class="tiny-btn" onclick="adjustTime('wake', 15)">+15m</button>
+            </div>
+          </div>
+          <div class="sleep-box">
+            <div style="font-size:12px; font-weight:800;">🌙 就寝</div>
+            <div class="sleep-time" id="sleepTimeVal">--:--</div>
+            <button class="action-btn" id="sleepBtn" onclick="stampSleep()">寝る！</button>
+            <div class="adjust-row">
+              <button class="tiny-btn" onclick="adjustTime('sleep', -15)">-15m</button>
+              <button class="tiny-btn" onclick="adjustTime('sleep', 15)">+15m</button>
+            </div>
+          </div>
+        </div>
+        <div class="sleep-summary" id="sleepDurationText">睡眠時間: 未記録</div>
+      </section>
+
+      <section class="section" id="bodySection">
+        <div class="section-head">
+          <div class="section-title">⚖️ 体重＆食事チェック</div>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">タップで切替</span>
+        </div>
+        <div class="weight-row" id="weightRow">
+          <button class="step-btn" onclick="changeWeight(-0.1)">-0.1</button>
+          <div>
+            <div class="weight-val"><span id="weightVal">60.0</span><span style="font-size:12px;">kg</span></div>
+          </div>
+          <button class="step-btn" onclick="changeWeight(0.1)">+0.1</button>
+          <button class="mini-btn" onclick="confirmWeight()" id="weightSaveBtn">記録</button>
+        </div>
+        <div class="meals-grid">
+          <button class="meal-btn" id="meal-breakfast" onclick="cycleMeal('breakfast')">
+            <span>🌅 朝</span>
+            <span id="meal-breakfast-label">未記録</span>
+          </button>
+          <button class="meal-btn" id="meal-lunch" onclick="cycleMeal('lunch')">
+            <span>☀️ 昼</span>
+            <span id="meal-lunch-label">未記録</span>
+          </button>
+          <button class="meal-btn" id="meal-dinner" onclick="cycleMeal('dinner')">
+            <span>🌙 夜</span>
+            <span id="meal-dinner-label">未記録</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">⚔️ デイリークエスト</div>
+          <button class="mini-btn" onclick="openCatalogModal()">＋ クエスト追加</button>
+        </div>
+        <div class="quest-list" id="questList"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">⚡ 今日のコンディション</div>
+        </div>
+        <div class="mood-grid">
+          <button class="mood-btn" id="mood-great" onclick="setMood('great')"><span>⚡</span><span>絶好調</span></button>
+          <button class="mood-btn" id="mood-good" onclick="setMood('good')"><span>😊</span><span>良好</span></button>
+          <button class="mood-btn" id="mood-ok" onclick="setMood('ok')"><span>😐</span><span>普通</span></button>
+          <button class="mood-btn" id="mood-tired" onclick="setMood('tired')"><span>😫</span><span>疲労</span></button>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-status" style="display:none;">
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">📊 戦績サマリー</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">現在ストリーク</div>
+            <div class="kpi-num" id="kpiStreak">0 日</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">累計クリア数</div>
+            <div class="kpi-num" id="kpiTotalDone">0 回</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">🟩 30日 達成ヒートマップ</div>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </section>
+
+      <section class="section" id="weightChartSection">
+        <div class="section-head">
+          <div class="section-title">📉 体重推移（直近14日）</div>
+        </div>
+        <canvas id="weightChart" height="170"></canvas>
+      </section>
+    </main>
+
+    <main id="tab-custom" style="display:none;">
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">📖 ガイド＆デモデータ</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="action-btn" onclick="openTutorialModal()">📖 はじめかたガイド（初期設定）を開く</button>
+          <button class="mini-btn" style="padding:10px;" onclick="loadDemoData()">✨ 14日分デモデータを読み込む</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">🎨 テーマ着せ替え</div>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">⚙️ 表示＆目標設定</div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <span style="font-size:13px; font-weight:700;">体重記録を表示する</span>
+          <button class="mini-btn" id="toggleWeightBtn" onclick="toggleWeightVisibility()">ON</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:13px; font-weight:700;">目標起床時刻</span>
+          <div>
+            <button class="tiny-btn" onclick="changeTargetWake(-30)">-30m</button>
+            <span id="settingsWakeVal" style="font-weight:800; margin:0 6px;">07:00</span>
+            <button class="tiny-btn" onclick="changeTargetWake(30)">+30m</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">📋 マイ・クエスト管理</div>
+          <button class="mini-btn" onclick="openCatalogModal()">＋ カタログ追加</button>
+        </div>
+        <div id="customQuestList"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-quest" onclick="switchTab('quest')">
+        <span>⚔️</span><span>QUEST</span>
+      </button>
+      <button class="nav-btn" id="nav-status" onclick="switchTab('status')">
+        <span>📊</span><span>STATUS</span>
+      </button>
+      <button class="nav-btn" id="nav-custom" onclick="switchTab('custom')">
+        <span>⚙️</span><span>CUSTOM</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- カタログモーダル -->
+  <div class="modal-backdrop" id="catalogModal" onclick="backdropClose(event, 'catalogModal')">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">📚 クエストカタログ</div>
+        <button class="mini-btn" onclick="closeModal('catalogModal')">閉じる</button>
+      </div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </div>
+
+  <!-- チュートリアルモーダル -->
+  <div class="modal-backdrop" id="tutorialModal">
+    <div class="modal-card" id="tutorialContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'taprhythm_v1';
+    const LEGACY_STORAGE_KEYS = ['life_quest_family_v1'];
+
+    const THEMES = {
+      default: { name: '⚡ CYBER NEON', desc: 'クールな黒×ネオン', unit: 'XP' },
+      pastel:  { name: '🌸 PASTEL BLOOM', desc: '大人可愛いピンク', unit: 'CARE PT' },
+      dreamy:  { name: '🦄 DREAMY POP', desc: 'ゆめかわキッズ向け', unit: 'STAR' },
+      natural: { name: '🌿 NATURAL CAFE', desc: '落ち着いたナチュラル', unit: 'PT' }
+    };
+
+    const RANKS = [
+      { minLv: 1, title: 'ROOKIE' },
+      { minLv: 5, title: 'CHALLENGER' },
+      { minLv: 12, title: 'ACE' },
+      { minLv: 25, title: 'MASTER' },
+      { minLv: 40, title: 'LEGEND' }
+    ];
+
+    const CATALOG = [
+      { id: 'c_sun', cat: '朝・覚醒', icon: '☀️', name: '朝日を浴びる', xp: 20 },
+      { id: 'c_water_am', cat: '朝・覚醒', icon: '💧', name: 'コップ1杯の水', xp: 15 },
+      { id: 'c_stretch_am', cat: '朝・覚醒', icon: '🧘', name: '朝のストレッチ', xp: 20 },
+      { id: 'c_veggie', cat: '食事・減量', icon: '🥗', name: '野菜から食べる', xp: 20 },
+      { id: 'c_nosnack', cat: '食事・減量', icon: '🚫', name: '間食ゼロ', xp: 25 },
+      { id: 'c_late_eat', cat: '食事・減量', icon: '🕗', name: '20時以降食べない', xp: 30 },
+      { id: 'c_workout', cat: '運動・代謝', icon: '💪', name: '筋トレ10分', xp: 25 },
+      { id: 'c_walk', cat: '運動・代謝', icon: '🚶', name: '8,000歩あるく', xp: 25 },
+      { id: 'c_bath', cat: '運動・代謝', icon: '🛁', name: '湯船につかる', xp: 20 },
+      { id: 'c_noscreen', cat: '夜・睡眠', icon: '📵', name: '23時以降スマホ断ち', xp: 30 },
+      { id: 'c_read', cat: '夜・睡眠', icon: '📖', name: '寝る前10分読書', xp: 20 },
+      { id: 'k_brush_am', cat: 'キッズ・家族', icon: '🪥', name: 'あさのはみがき', xp: 20 },
+      { id: 'k_brush_pm', cat: 'キッズ・家族', icon: '🦷', name: 'よるのはみがき', xp: 20 },
+      { id: 'k_homework', cat: 'キッズ・家族', icon: '✏️', name: 'しゅくだい完了', xp: 30 },
+      { id: 'k_prep', cat: 'キッズ・家族', icon: '🎒', name: 'あしたのじゅんび', xp: 20 },
+      { id: 'k_help', cat: 'キッズ・家族', icon: '🧹', name: 'おてつだいした', xp: 25 },
+      { id: 'k_sleep9', cat: 'キッズ・家族', icon: '🛌', name: '21時にねた', xp: 30 }
+    ];
+
+    // 端末のローカル日付で YYYY-MM-DD を返す（toISOString は UTC のため使わない）
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function todayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return formatLocalDate(d);
+    }
+
+    let state = {
+      theme: 'default',
+      showWeight: true,
+      targetWakeMin: 420, // 07:00
+      sound: true,
+      tutorialDone: false,
+      currentDate: todayStr(0),
+      activeCat: 'すべて',
+      tutStep: 1,
+      tutDraftTheme: 'default',
+      tutDraftQuests: ['c_sun', 'c_veggie', 'c_workout', 'c_noscreen'],
+      quests: [
+        { id: 'c_sun', icon: '☀️', name: '朝日を浴びる', xp: 20 },
+        { id: 'c_veggie', icon: '🥗', name: '野菜から食べる', xp: 20 },
+        { id: 'c_workout', icon: '💪', name: '筋トレ10分', xp: 25 },
+        { id: 'c_noscreen', icon: '📵', name: '23時以降スマホ断ち', xp: 30 }
+      ],
+      logs: {}
+    };
+
+    let weightChartInstance = null;
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          // 旧バージョン（LIFE QUEST）のデータを引き継ぐ
+          for (const key of LEGACY_STORAGE_KEYS) {
+            const legacy = localStorage.getItem(key);
+            if (legacy) {
+              raw = legacy;
+              localStorage.setItem(STORAGE_KEY, legacy);
+              break;
+            }
+          }
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, currentDate: todayStr(0) };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getDayLog(dateStr) {
+      if (!state.logs[dateStr]) {
+        const prevDates = Object.keys(state.logs).sort();
+        const lastLog = prevDates.length ? state.logs[prevDates[prevDates.length - 1]] : null;
+        state.logs[dateStr] = {
+          wakeMin: null,
+          sleepMin: null,
+          weight: lastLog && lastLog.weight ? lastLog.weight : 60.0,
+          weightSaved: false,
+          meals: { breakfast: 0, lunch: 0, dinner: 0 },
+          completedQuests: [],
+          mood: null
+        };
+      }
+      return state.logs[dateStr];
+    }
+
+    function playTone(freq = 660, duration = 0.08) {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('xpToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1100);
+    }
+
+    function computeTotalXP() {
+      let xp = 0;
+      Object.values(state.logs).forEach((log) => {
+        if (log.wakeMin !== null) {
+          xp += 15;
+          if (log.wakeMin <= state.targetWakeMin) xp += 15;
+        }
+        if (log.sleepMin !== null) xp += 15;
+        if (log.weightSaved) xp += 15;
+        ['breakfast', 'lunch', 'dinner'].forEach((m) => {
+          const v = log.meals?.[m] || 0;
+          if (v === 1) xp += 10;
+          else if (v === 2 || v === 3) xp += 5;
+        });
+        if (log.mood) xp += 10;
+        (log.completedQuests || []).forEach((qid) => {
+          const q = state.quests.find((item) => item.id === qid) || CATALOG.find((item) => item.id === qid);
+          xp += q ? q.xp : 20;
+        });
+      });
+      return xp;
+    }
+
+    function getLevelInfo(totalXp) {
+      const xpPerLv = 100;
+      const lv = Math.floor(totalXp / xpPerLv) + 1;
+      const currentLvXp = totalXp % xpPerLv;
+      let rank = RANKS[0].title;
+      RANKS.forEach((r) => {
+        if (lv >= r.minLv) rank = r.title;
+      });
+      return { lv, rank, currentLvXp, xpPerLv };
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      for (let i = 0; i < 60; i++) {
+        const d = todayStr(-i);
+        const log = state.logs[d];
+        if (!log) break;
+        const doneCount = (log.completedQuests || []).length;
+        const totalQ = Math.max(1, state.quests.length);
+        const rate = doneCount / totalQ;
+        if (rate >= 0.5 || log.wakeMin !== null || log.weightSaved) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function formatMin(m) {
+      if (m === null || m === undefined) return '--:--';
+      const norm = ((m % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(norm / 60)).padStart(2, '0');
+      const mm = String(norm % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function nowMinutes() {
+      const d = new Date();
+      return d.getHours() * 60 + d.getMinutes();
+    }
+
+    function stampWake() {
+      const log = getDayLog(state.currentDate);
+      log.wakeMin = nowMinutes();
+      playTone(780, 0.1);
+      showToast(log.wakeMin <= state.targetWakeMin ? '早起きボーナス +30 XP!' : '起床打刻 +15 XP');
+      saveState();
+      renderAll();
+    }
+
+    function stampSleep() {
+      const log = getDayLog(state.currentDate);
+      log.sleepMin = nowMinutes();
+      playTone(520, 0.1);
+      showToast('就寝打刻 +15 XP');
+      saveState();
+      renderAll();
+    }
+
+    function adjustTime(kind, delta) {
+      const log = getDayLog(state.currentDate);
+      const key = kind === 'wake' ? 'wakeMin' : 'sleepMin';
+      const base = log[key] !== null ? log[key] : (kind === 'wake' ? 420 : 1380);
+      log[key] = ((base + delta) % 1440 + 1440) % 1440;
+      playTone(640, 0.05);
+      saveState();
+      renderAll();
+    }
+
+    function changeWeight(delta) {
+      const log = getDayLog(state.currentDate);
+      log.weight = Math.max(15, Math.min(200, Number(((log.weight || 60) + delta).toFixed(1))));
+      playTone(600, 0.05);
+      renderQuestTab();
+    }
+
+    function confirmWeight() {
+      const log = getDayLog(state.currentDate);
+      log.weightSaved = true;
+      playTone(820, 0.09);
+      showToast('体重を記録 +15 XP');
+      saveState();
+      renderAll();
+    }
+
+    function cycleMeal(mealKey) {
+      const log = getDayLog(state.currentDate);
+      log.meals = log.meals || { breakfast: 0, lunch: 0, dinner: 0 };
+      const next = ((log.meals[mealKey] || 0) + 1) % 4;
+      log.meals[mealKey] = next;
+      playTone(680 + next * 70, 0.07);
+      if (next === 1) showToast('適正バランス +10 XP');
+      else if (next > 1) showToast('食事記録 +5 XP');
+      saveState();
+      renderAll();
+    }
+
+    function toggleQuest(qid) {
+      const log = getDayLog(state.currentDate);
+      log.completedQuests = log.completedQuests || [];
+      const idx = log.completedQuests.indexOf(qid);
+      const q = state.quests.find((item) => item.id === qid);
+      const xpVal = q ? q.xp : 20;
+      const unit = THEMES[state.theme]?.unit || 'XP';
+      if (idx === -1) {
+        log.completedQuests.push(qid);
+        playTone(880, 0.1);
+        showToast(`+${xpVal} ${unit} CLEAR!`);
+      } else {
+        log.completedQuests.splice(idx, 1);
+        playTone(420, 0.06);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setMood(mood) {
+      const log = getDayLog(state.currentDate);
+      log.mood = mood;
+      playTone(740, 0.08);
+      showToast('コンディション記録 +10 XP');
+      saveState();
+      renderAll();
+    }
+
+    function shiftDate(delta) {
+      const cur = new Date(state.currentDate + 'T00:00:00');
+      cur.setDate(cur.getDate() + delta);
+      state.currentDate = formatLocalDate(cur);
+      renderQuestTab();
+    }
+
+    function switchTab(tab) {
+      ['quest', 'status', 'custom'].forEach((t) => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'status') renderStatusTab();
+      if (tab === 'custom') renderCustomTab();
+    }
+
+    function applyTheme(themeKey) {
+      state.theme = themeKey;
+      document.body.setAttribute('data-theme', themeKey);
+      if (themeKey === 'dreamy') {
+        state.showWeight = false;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openThemeModal() {
+      switchTab('custom');
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+      saveState();
+    }
+
+    function toggleWeightVisibility() {
+      state.showWeight = !state.showWeight;
+      saveState();
+      renderAll();
+    }
+
+    function changeTargetWake(delta) {
+      state.targetWakeMin = ((state.targetWakeMin + delta) % 1440 + 1440) % 1440;
+      saveState();
+      renderAll();
+    }
+
+    function openCatalogModal() {
+      renderCatalog();
+      document.getElementById('catalogModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function renderCatalog() {
+      const cats = ['すべて', '朝・覚醒', '食事・減量', '運動・代謝', '夜・睡眠', 'キッズ・家族'];
+      const tabsEl = document.getElementById('catTabs');
+      tabsEl.innerHTML = cats.map((c) => `
+        <button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
+      `).join('');
+
+      const list = state.activeCat === 'すべて'
+        ? CATALOG
+        : CATALOG.filter((item) => item.cat === state.activeCat);
+
+      const gridEl = document.getElementById('catalogGrid');
+      gridEl.innerHTML = list.map((item) => {
+        const added = state.quests.some((q) => q.id === item.id);
+        return `
+          <button class="catalog-item ${added ? 'added' : ''}" onclick="toggleCatalogQuest('${item.id}')">
+            <div style="font-size:18px;">${item.icon}</div>
+            <div style="font-size:12px; font-weight:800; margin-top:4px;">${item.name}</div>
+            <div style="font-size:10px; color:var(--text-sub); margin-top:2px;">+${item.xp} XP ${added ? '・追加済' : ''}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCat(cat) {
+      state.activeCat = cat;
+      renderCatalog();
+    }
+
+    function toggleCatalogQuest(id) {
+      const idx = state.quests.findIndex((q) => q.id === id);
+      if (idx >= 0) {
+        if (state.quests.length > 1) state.quests.splice(idx, 1);
+      } else {
+        const item = CATALOG.find((c) => c.id === id);
+        if (item) state.quests.push({ id: item.id, icon: item.icon, name: item.name, xp: item.xp });
+      }
+      playTone(760, 0.07);
+      saveState();
+      renderCatalog();
+      renderAll();
+    }
+
+    function removeCustomQuest(id) {
+      if (state.quests.length <= 1) return;
+      state.quests = state.quests.filter((q) => q.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function loadDemoData() {
+      for (let i = 13; i >= 0; i--) {
+        const d = todayStr(-i);
+        const doneCount = Math.max(1, (i * 3 + 2) % (state.quests.length + 1));
+        state.logs[d] = {
+          wakeMin: 400 + ((i * 7) % 45),
+          sleepMin: 1380 + ((i * 5) % 30),
+          weight: Number((62.0 - (13 - i) * 0.1).toFixed(1)),
+          weightSaved: true,
+          meals: { breakfast: 1, lunch: (i % 2) + 1, dinner: (i % 3) + 1 },
+          completedQuests: state.quests.slice(0, doneCount).map((q) => q.id),
+          mood: ['great', 'good', 'ok'][i % 3]
+        };
+      }
+      playTone(900, 0.12);
+      showToast('14日分デモ読込完了!');
+      saveState();
+      renderAll();
+    }
+
+    function renderHeader() {
+      const totalXp = computeTotalXP();
+      const info = getLevelInfo(totalXp);
+      const unit = THEMES[state.theme]?.unit || 'XP';
+      document.getElementById('lvLabel').textContent = `LV.${info.lv}`;
+      document.getElementById('rankTitle').textContent = info.rank;
+      document.getElementById('streakCount').textContent = computeStreak();
+      document.getElementById('shieldCount').textContent = Math.floor(computeStreak() / 7);
+      document.getElementById('xpUnitLabel').textContent = `${unit} PROGRESS`;
+      document.getElementById('xpText').textContent = `${info.currentLvXp} / ${info.xpPerLv} ${unit}`;
+      document.getElementById('xpBar').style.width = `${Math.min(100, (info.currentLvXp / info.xpPerLv) * 100)}%`;
+    }
+
+    function renderQuestTab() {
+      const isToday = state.currentDate === todayStr(0);
+      document.getElementById('currentDateLabel').textContent = isToday
+        ? `今日 (${state.currentDate.slice(5)})`
+        : state.currentDate;
+      document.getElementById('targetWakeLabel').textContent = `目標 ${formatMin(state.targetWakeMin)}`;
+
+      const log = getDayLog(state.currentDate);
+      document.getElementById('wakeTimeVal').textContent = formatMin(log.wakeMin);
+      document.getElementById('sleepTimeVal').textContent = formatMin(log.sleepMin);
+      document.getElementById('wakeBtn').classList.toggle('done', log.wakeMin !== null);
+      document.getElementById('sleepBtn').classList.toggle('done', log.sleepMin !== null);
+
+      if (log.wakeMin !== null && log.sleepMin !== null) {
+        let diff = log.wakeMin - log.sleepMin;
+        if (diff <= 0) diff += 1440;
+        const h = (diff / 60).toFixed(1);
+        document.getElementById('sleepDurationText').textContent = `睡眠時間: 約 ${h} 時間`;
+      } else {
+        document.getElementById('sleepDurationText').textContent = '睡眠時間: 起床・就寝打刻で自動計算';
+      }
+
+      document.getElementById('bodySection').style.display = state.showWeight ? 'block' : 'none';
+      document.getElementById('weightVal').textContent = Number(log.weight || 60).toFixed(1);
+      document.getElementById('weightSaveBtn').textContent = log.weightSaved ? '済✓' : '記録';
+
+      const mealStates = [
+        { cls: '', label: '未記録' },
+        { cls: 'good', label: '🟢 適正' },
+        { cls: 'normal', label: '🟡 普通' },
+        { cls: 'heavy', label: '🔴 多め' }
+      ];
+      ['breakfast', 'lunch', 'dinner'].forEach((m) => {
+        const st = mealStates[(log.meals && log.meals[m]) || 0];
+        const btn = document.getElementById(`meal-${m}`);
+        btn.className = `meal-btn ${st.cls}`;
+        document.getElementById(`meal-${m}-label`).textContent = st.label;
+      });
+
+      const unit = THEMES[state.theme]?.unit || 'XP';
+      const qListEl = document.getElementById('questList');
+      qListEl.innerHTML = state.quests.map((q) => {
+        const done = (log.completedQuests || []).includes(q.id);
+        return `
+          <div class="quest-card ${done ? 'completed' : ''}" onclick="toggleQuest('${q.id}')">
+            <div class="quest-left">
+              <span class="quest-icon">${done ? '✅' : q.icon}</span>
+              <span class="quest-name">${q.name}</span>
+            </div>
+            <span class="quest-xp">+${q.xp} ${unit}</span>
+          </div>
+        `;
+      }).join('');
+
+      ['great', 'good', 'ok', 'tired'].forEach((md) => {
+        document.getElementById(`mood-${md}`).classList.toggle('active', log.mood === md);
+      });
+    }
+
+    function renderStatusTab() {
+      const streak = computeStreak();
+      document.getElementById('kpiStreak').textContent = `${streak} 日`;
+
+      let totalDone = 0;
+      Object.values(state.logs).forEach((l) => {
+        totalDone += (l.completedQuests || []).length;
+      });
+      document.getElementById('kpiTotalDone').textContent = `${totalDone} 回`;
+
+      const heatEl = document.getElementById('heatmapGrid');
+      const cells = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = todayStr(-i);
+        const log = state.logs[d];
+        const cnt = log ? (log.completedQuests || []).length : 0;
+        const ratio = cnt / Math.max(1, state.quests.length);
+        let cls = '';
+        if (ratio >= 0.8) cls = 'heat-3';
+        else if (ratio >= 0.4) cls = 'heat-2';
+        else if (cnt > 0) cls = 'heat-1';
+        cells.push(`<div class="heat-cell ${cls}" title="${d}">${d.slice(8)}</div>`);
+      }
+      heatEl.innerHTML = cells.join('');
+
+      document.getElementById('weightChartSection').style.display = state.showWeight ? 'block' : 'none';
+      if (state.showWeight && typeof Chart !== 'undefined') {
+        const labels = [];
+        const vals = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = todayStr(-i);
+          labels.push(d.slice(5));
+          const l = state.logs[d];
+          vals.push(l && l.weightSaved ? l.weight : null);
+        }
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        if (weightChartInstance) weightChartInstance.destroy();
+        weightChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: '体重 (kg)',
+              data: vals,
+              borderColor: getComputedStyle(document.body).getPropertyValue('--accent').trim(),
+              tension: 0.3,
+              spanGaps: true
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    function renderCustomTab() {
+      const tGrid = document.getElementById('themeGrid');
+      tGrid.innerHTML = Object.entries(THEMES).map(([key, info]) => `
+        <button class="theme-card ${state.theme === key ? 'active' : ''}" onclick="applyTheme('${key}')">
+          <div style="font-weight:800; font-size:13px;">${info.name}</div>
+          <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">${info.desc}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('toggleWeightBtn').textContent = state.showWeight ? 'ON' : 'OFF';
+      document.getElementById('settingsWakeVal').textContent = formatMin(state.targetWakeMin);
+
+      const cqEl = document.getElementById('customQuestList');
+      cqEl.innerHTML = state.quests.map((q) => `
+        <div class="custom-quest-item">
+          <span style="font-size:13px; font-weight:800;">${q.icon} ${q.name} (+${q.xp})</span>
+          <button class="tiny-btn" onclick="removeCustomQuest('${q.id}')">削除</button>
+        </div>
+      `).join('');
+    }
+
+    function openTutorialModal() {
+      state.tutStep = 1;
+      state.tutDraftTheme = state.theme;
+      state.tutDraftQuests = state.quests.map((q) => q.id);
+      renderTutorial();
+      document.getElementById('tutorialModal').classList.add('show');
+    }
+
+    function renderTutorial() {
+      const box = document.getElementById('tutorialContent');
+      if (state.tutStep === 1) {
+        box.innerHTML = `
+          <div style="font-family:var(--font-display); font-size:20px; font-weight:800; margin-bottom:4px;">Tap<span style="color:var(--accent);">Rhythm</span> へようこそ</div>
+          <div style="font-size:12px; color:var(--text-sub); font-weight:700; margin-bottom:12px;">タップだけで、家族の生活リズムを整えよう</div>
+          <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 1 / 3</div>
+          <h3 style="margin:6px 0 10px; font-size:17px;">テーマをえらぼう</h3>
+          <div class="theme-grid" style="margin-bottom:14px;">
+            ${Object.entries(THEMES).map(([k, v]) => `
+              <button class="theme-card ${state.tutDraftTheme === k ? 'active' : ''}" onclick="tutPickTheme('${k}')">
+                <div style="font-weight:800; font-size:12px;">${v.name}</div>
+                <div style="font-size:10px; color:var(--text-sub);">${v.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+          <button class="action-btn" onclick="tutNext(2)">つぎへ ›</button>
+        `;
+      } else if (state.tutStep === 2) {
+        const sampleIds = state.tutDraftTheme === 'dreamy'
+          ? ['k_brush_am', 'k_homework', 'k_prep', 'k_help', 'k_sleep9']
+          : ['c_sun', 'c_veggie', 'c_workout', 'c_noscreen', 'c_walk'];
+        box.innerHTML = `
+          <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 2 / 3</div>
+          <h3 style="margin:6px 0 10px; font-size:17px;">まいにちのミッション</h3>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
+            ${sampleIds.map((id) => {
+              const item = CATALOG.find((c) => c.id === id);
+              const checked = state.tutDraftQuests.includes(id);
+              return `
+                <button class="catalog-item ${checked ? 'added' : ''}" onclick="tutToggleQuest('${id}')">
+                  <span style="font-weight:800; font-size:13px;">${checked ? '✅' : '⬜'} ${item.icon} ${item.name}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="mini-btn" style="flex:1;" onclick="tutNext(1)">‹ もどる</button>
+            <button class="action-btn" style="flex:2;" onclick="tutNext(3)">つぎへ ›</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 3 / 3</div>
+          <h3 style="margin:6px 0 10px; font-size:17px;">1日のつかいかた（文字入力なし）</h3>
+          <div style="background:var(--bg-card-2); padding:12px; border-radius:14px; font-size:13px; line-height:1.7; margin-bottom:14px;">
+            1. ☀️ 起きたら「起きた！」をタップ<br>
+            2. ⚔️ やったミッションをタップしてXP獲得<br>
+            3. ⚖️ 体重・食事・体調・🌙就寝をタップ
+          </div>
+          <button class="action-btn" onclick="finishTutorial()">さっそくはじめる！🚀</button>
+        `;
+      }
+    }
+
+    function tutPickTheme(k) {
+      state.tutDraftTheme = k;
+      applyTheme(k);
+      renderTutorial();
+    }
+
+    function tutToggleQuest(id) {
+      const idx = state.tutDraftQuests.indexOf(id);
+      if (idx >= 0) {
+        if (state.tutDraftQuests.length > 1) state.tutDraftQuests.splice(idx, 1);
+      } else {
+        state.tutDraftQuests.push(id);
+      }
+      renderTutorial();
+    }
+
+    function tutNext(step) {
+      state.tutStep = step;
+      renderTutorial();
+    }
+
+    function finishTutorial() {
+      applyTheme(state.tutDraftTheme);
+      const picked = state.tutDraftQuests
+        .map((id) => CATALOG.find((c) => c.id === id))
+        .filter(Boolean)
+        .map((c) => ({ id: c.id, icon: c.icon, name: c.name, xp: c.xp }));
+      if (picked.length) state.quests = picked;
+      state.tutorialDone = true;
+      saveState();
+      closeModal('tutorialModal');
+      renderAll();
+    }
+
+    function renderAll() {
+      document.body.setAttribute('data-theme', state.theme);
+      renderHeader();
+      renderQuestTab();
+      if (document.getElementById('tab-status').style.display !== 'none') renderStatusTab();
+      if (document.getElementById('tab-custom').style.display !== 'none') renderCustomTab();
+    }
+
+    loadState();
+    renderAll();
+    if (!state.tutorialDone) {
+      openTutorialModal();
+    }
+  </script>
+</body>
+</html>
