@@ -955,6 +955,18 @@
     </div>
   </div>
 
+  <!-- デモデータ確認モーダル -->
+  <div class="modal-backdrop" id="demoConfirmModal" onclick="backdropClose(event, 'demoConfirmModal')">
+    <div class="modal-card">
+      <div class="section-title" style="margin-bottom:8px;">✨ デモデータを読み込みますか？</div>
+      <div id="demoConfirmText" style="font-size:13px; line-height:1.7; color:var(--text-sub); font-weight:700; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="mini-btn" style="flex:1; padding:10px;" onclick="closeModal('demoConfirmModal')">キャンセル</button>
+        <button class="action-btn" style="flex:2;" id="demoConfirmBtn" onclick="confirmDemoData()">読み込む</button>
+      </div>
+    </div>
+  </div>
+
   <!-- チュートリアルモーダル -->
   <div class="modal-backdrop" id="tutorialModal">
     <div class="modal-card" id="tutorialContent"></div>
@@ -1062,21 +1074,76 @@
       } catch (e) {}
     }
 
+    // 選択日より前で最も近い記録の体重（記録済みを優先、未来の記録は参照しない）
+    function inheritedWeight(dateStr) {
+      const prevDates = Object.keys(state.logs).filter((d) => d < dateStr).sort().reverse();
+      const saved = prevDates.find((d) => state.logs[d].weightSaved && state.logs[d].weight);
+      if (saved) return state.logs[saved].weight;
+      const any = prevDates.find((d) => state.logs[d].weight);
+      return any ? state.logs[any].weight : 60.0;
+    }
+
     function getDayLog(dateStr) {
       if (!state.logs[dateStr]) {
-        const prevDates = Object.keys(state.logs).sort();
-        const lastLog = prevDates.length ? state.logs[prevDates[prevDates.length - 1]] : null;
         state.logs[dateStr] = {
           wakeMin: null,
           sleepMin: null,
-          weight: lastLog && lastLog.weight ? lastLog.weight : 60.0,
+          weight: inheritedWeight(dateStr),
           weightSaved: false,
           meals: { breakfast: 0, lunch: 0, dinner: 0 },
           completedQuests: [],
-          mood: null
+          mood: null,
+          questTotal: state.quests.length
         };
       }
       return state.logs[dateStr];
+    }
+
+    // 既存データ互換：判定結果・クエスト数を持たない過去ログに、現時点の値を一度だけ固定する
+    function migrateLogs() {
+      Object.values(state.logs).forEach((log) => {
+        if (log.wakeMin !== null && log.wakeMin !== undefined && log.earlyWake === undefined) {
+          log.earlyWake = log.wakeMin <= state.targetWakeMin;
+        }
+        if (log.questTotal === undefined) log.questTotal = state.quests.length;
+      });
+    }
+
+    // その日の達成率の分母（記録時点のクエスト数）
+    function questTotalOf(log) {
+      return Math.max(1, log.questTotal ?? state.quests.length);
+    }
+
+    // 今日のログのクエスト数を現在のクエスト一覧に合わせる（過去日は変えない）
+    function syncTodayQuestTotal() {
+      const log = state.logs[todayStr(0)];
+      if (log) log.questTotal = state.quests.length;
+    }
+
+    // 就寝時刻：12:00以降はその日の夜、0:00〜11:59は「前日の夜」として 1440 以上で保存する
+    // 旧データで 720 未満の値は「その日の未明に就寝（前夜分）」として扱う
+    const SLEEP_DAY_START = 720;
+
+    function prevDateStr(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() - 1);
+      return formatLocalDate(d);
+    }
+
+    // dateStr の朝に起きるまでの睡眠時間（分）。計算できなければ null
+    function sleepDurationFor(dateStr) {
+      const log = state.logs[dateStr];
+      if (!log || log.wakeMin === null || log.wakeMin === undefined) return null;
+      const prev = state.logs[prevDateStr(dateStr)];
+      if (prev && prev.sleepMin !== null && prev.sleepMin !== undefined && prev.sleepMin >= SLEEP_DAY_START) {
+        const diff = log.wakeMin + 1440 - prev.sleepMin;
+        return diff > 0 ? diff : null;
+      }
+      if (log.sleepMin !== null && log.sleepMin !== undefined && log.sleepMin < SLEEP_DAY_START) {
+        const diff = log.wakeMin - log.sleepMin;
+        return diff > 0 ? diff : null;
+      }
+      return null;
     }
 
     function playTone(freq = 660, duration = 0.08) {
@@ -1106,11 +1173,12 @@
     function computeTotalXP() {
       let xp = 0;
       Object.values(state.logs).forEach((log) => {
-        if (log.wakeMin !== null) {
+        if (log.wakeMin !== null && log.wakeMin !== undefined) {
           xp += 15;
-          if (log.wakeMin <= state.targetWakeMin) xp += 15;
+          const early = log.earlyWake !== undefined ? log.earlyWake : log.wakeMin <= state.targetWakeMin;
+          if (early) xp += 15;
         }
-        if (log.sleepMin !== null) xp += 15;
+        if (log.sleepMin !== null && log.sleepMin !== undefined) xp += 15;
         if (log.weightSaved) xp += 15;
         ['breakfast', 'lunch', 'dinner'].forEach((m) => {
           const v = log.meals?.[m] || 0;
@@ -1144,8 +1212,7 @@
         const log = state.logs[d];
         if (!log) break;
         const doneCount = (log.completedQuests || []).length;
-        const totalQ = Math.max(1, state.quests.length);
-        const rate = doneCount / totalQ;
+        const rate = doneCount / questTotalOf(log);
         if (rate >= 0.5 || log.wakeMin !== null || log.weightSaved) {
           streak++;
         } else if (i > 0) {
@@ -1168,20 +1235,62 @@
       return d.getHours() * 60 + d.getMinutes();
     }
 
+    function isViewingToday() {
+      return state.currentDate === todayStr(0);
+    }
+
     function stampWake() {
       const log = getDayLog(state.currentDate);
+      if (!isViewingToday()) {
+        // 過去・未来の日付では現在時刻を使わない。未記録なら既定時刻で記録し、±15mで調整してもらう
+        if (log.wakeMin !== null && log.wakeMin !== undefined) {
+          showToast('時刻は±15mで調整できます');
+          return;
+        }
+        log.wakeMin = 420;
+        log.earlyWake = log.wakeMin <= state.targetWakeMin;
+        playTone(780, 0.1);
+        showToast('07:00で記録（±15mで調整）');
+        saveState();
+        renderAll();
+        return;
+      }
       log.wakeMin = nowMinutes();
+      log.earlyWake = log.wakeMin <= state.targetWakeMin;
       playTone(780, 0.1);
-      showToast(log.wakeMin <= state.targetWakeMin ? '早起きボーナス +30 XP!' : '起床打刻 +15 XP');
+      showToast(log.earlyWake ? '早起きボーナス +30 XP!' : '起床打刻 +15 XP');
       saveState();
       renderAll();
     }
 
     function stampSleep() {
-      const log = getDayLog(state.currentDate);
-      log.sleepMin = nowMinutes();
-      playTone(520, 0.1);
-      showToast('就寝打刻 +15 XP');
+      if (!isViewingToday()) {
+        const log = getDayLog(state.currentDate);
+        if (log.sleepMin !== null && log.sleepMin !== undefined) {
+          showToast('時刻は±15mで調整できます');
+          return;
+        }
+        log.sleepMin = 1380;
+        playTone(520, 0.1);
+        showToast('23:00で記録（±15mで調整）');
+        saveState();
+        renderAll();
+        return;
+      }
+      const now = nowMinutes();
+      if (now < SLEEP_DAY_START) {
+        // 日付をまたいだ就寝は前日の夜として記録
+        const prevDate = prevDateStr(state.currentDate);
+        const prevLog = getDayLog(prevDate);
+        prevLog.sleepMin = now + 1440;
+        playTone(520, 0.1);
+        showToast(`前日(${prevDate.slice(5)})の就寝として記録 +15 XP`);
+      } else {
+        const log = getDayLog(state.currentDate);
+        log.sleepMin = now;
+        playTone(520, 0.1);
+        showToast('就寝打刻 +15 XP');
+      }
       saveState();
       renderAll();
     }
@@ -1189,8 +1298,15 @@
     function adjustTime(kind, delta) {
       const log = getDayLog(state.currentDate);
       const key = kind === 'wake' ? 'wakeMin' : 'sleepMin';
-      const base = log[key] !== null ? log[key] : (kind === 'wake' ? 420 : 1380);
-      log[key] = ((base + delta) % 1440 + 1440) % 1440;
+      const hasValue = log[key] !== null && log[key] !== undefined;
+      const base = hasValue ? log[key] : (kind === 'wake' ? 420 : 1380);
+      if (kind === 'sleep' && base >= SLEEP_DAY_START) {
+        // 12:00〜翌11:59 の範囲で循環（日付をまたいだ就寝を保持）
+        log[key] = ((base + delta - SLEEP_DAY_START) % 1440 + 1440) % 1440 + SLEEP_DAY_START;
+      } else {
+        log[key] = ((base + delta) % 1440 + 1440) % 1440;
+      }
+      if (kind === 'wake') log.earlyWake = log.wakeMin <= state.targetWakeMin;
       playTone(640, 0.05);
       saveState();
       renderAll();
@@ -1227,6 +1343,7 @@
     function toggleQuest(qid) {
       const log = getDayLog(state.currentDate);
       log.completedQuests = log.completedQuests || [];
+      if (isViewingToday() || log.questTotal === undefined) log.questTotal = state.quests.length;
       const idx = log.completedQuests.indexOf(qid);
       const q = state.quests.find((item) => item.id === qid);
       const xpVal = q ? q.xp : 20;
@@ -1350,6 +1467,7 @@
         const item = CATALOG.find((c) => c.id === id);
         if (item) state.quests.push({ id: item.id, icon: item.icon, name: item.name, xp: item.xp });
       }
+      syncTodayQuestTotal();
       playTone(760, 0.07);
       saveState();
       renderCatalog();
@@ -1359,11 +1477,34 @@
     function removeCustomQuest(id) {
       if (state.quests.length <= 1) return;
       state.quests = state.quests.filter((q) => q.id !== id);
+      syncTodayQuestTotal();
       saveState();
       renderAll();
     }
 
+    // デモデータ：既存の記録がある日は上書きになるため、必ず確認してから実行する
     function loadDemoData() {
+      let existing = 0;
+      for (let i = 13; i >= 0; i--) {
+        const l = state.logs[todayStr(-i)];
+        if (l && hasRecord(l)) existing++;
+      }
+      document.getElementById('demoConfirmText').textContent = existing > 0
+        ? `直近14日のうち ${existing} 日分の記録が、デモデータで上書きされます。元に戻せません。`
+        : '直近14日分にデモデータを書き込みます。';
+      document.getElementById('demoConfirmModal').classList.add('show');
+    }
+
+    function hasRecord(l) {
+      return (l.wakeMin !== null && l.wakeMin !== undefined) ||
+        (l.sleepMin !== null && l.sleepMin !== undefined) ||
+        !!l.weightSaved || !!l.mood ||
+        (l.completedQuests || []).length > 0 ||
+        ['breakfast', 'lunch', 'dinner'].some((m) => (l.meals?.[m] || 0) > 0);
+    }
+
+    function confirmDemoData() {
+      closeModal('demoConfirmModal');
       for (let i = 13; i >= 0; i--) {
         const d = todayStr(-i);
         const doneCount = Math.max(1, (i * 3 + 2) % (state.quests.length + 1));
@@ -1374,8 +1515,10 @@
           weightSaved: true,
           meals: { breakfast: 1, lunch: (i % 2) + 1, dinner: (i % 3) + 1 },
           completedQuests: state.quests.slice(0, doneCount).map((q) => q.id),
-          mood: ['great', 'good', 'ok'][i % 3]
+          mood: ['great', 'good', 'ok'][i % 3],
+          questTotal: state.quests.length
         };
+        state.logs[d].earlyWake = state.logs[d].wakeMin <= state.targetWakeMin;
       }
       playTone(900, 0.12);
       showToast('14日分デモ読込完了!');
@@ -1409,11 +1552,10 @@
       document.getElementById('wakeBtn').classList.toggle('done', log.wakeMin !== null);
       document.getElementById('sleepBtn').classList.toggle('done', log.sleepMin !== null);
 
-      if (log.wakeMin !== null && log.sleepMin !== null) {
-        let diff = log.wakeMin - log.sleepMin;
-        if (diff <= 0) diff += 1440;
-        const h = (diff / 60).toFixed(1);
-        document.getElementById('sleepDurationText').textContent = `睡眠時間: 約 ${h} 時間`;
+      const sleepDur = sleepDurationFor(state.currentDate);
+      if (sleepDur !== null) {
+        const h = (sleepDur / 60).toFixed(1);
+        document.getElementById('sleepDurationText').textContent = `睡眠時間（前夜）: 約 ${h} 時間`;
       } else {
         document.getElementById('sleepDurationText').textContent = '睡眠時間: 起床・就寝打刻で自動計算';
       }
@@ -1471,7 +1613,7 @@
         const d = todayStr(-i);
         const log = state.logs[d];
         const cnt = log ? (log.completedQuests || []).length : 0;
-        const ratio = cnt / Math.max(1, state.quests.length);
+        const ratio = log ? cnt / questTotalOf(log) : 0;
         let cls = '';
         if (ratio >= 0.8) cls = 'heat-3';
         else if (ratio >= 0.4) cls = 'heat-2';
@@ -1624,6 +1766,7 @@
         .filter(Boolean)
         .map((c) => ({ id: c.id, icon: c.icon, name: c.name, xp: c.xp }));
       if (picked.length) state.quests = picked;
+      syncTodayQuestTotal();
       state.tutorialDone = true;
       saveState();
       closeModal('tutorialModal');
@@ -1639,6 +1782,8 @@
     }
 
     loadState();
+    migrateLogs();
+    saveState();
     renderAll();
     if (!state.tutorialDone) {
       openTutorialModal();
