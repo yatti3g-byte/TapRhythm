@@ -322,6 +322,12 @@
       transform: scale(0.96);
     }
 
+    .sleep-grid.locked .action-btn,
+    .sleep-grid.locked .tiny-btn {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .action-btn.done {
       background: var(--accent-3);
       color: #ffffff;
@@ -724,6 +730,7 @@
       padding: 6px 14px;
       border-radius: 999px;
       z-index: 60;
+      white-space: nowrap;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -780,7 +787,7 @@
           <div class="section-title">💤 睡眠・生活リズム</div>
           <span style="font-size:11px; color:var(--text-sub); font-weight:700;" id="targetWakeLabel">目標 07:00</span>
         </div>
-        <div class="sleep-grid">
+        <div class="sleep-grid" id="sleepGrid">
           <div class="sleep-box">
             <div style="font-size:12px; font-weight:800;">☀️ 起床</div>
             <div class="sleep-time" id="wakeTimeVal">--:--</div>
@@ -791,7 +798,7 @@
             </div>
           </div>
           <div class="sleep-box">
-            <div style="font-size:12px; font-weight:800;">🌙 就寝</div>
+            <div style="font-size:12px; font-weight:800;" id="sleepLabel">🌙 就寝</div>
             <div class="sleep-time" id="sleepTimeVal">--:--</div>
             <button class="action-btn" id="sleepBtn" onclick="stampSleep()">寝る！</button>
             <div class="adjust-row">
@@ -851,6 +858,44 @@
           <button class="mood-btn" id="mood-tired" onclick="setMood('tired')"><span>😫</span><span>疲労</span></button>
         </div>
       </section>
+
+      <section class="section" id="dogSection" style="display:none;">
+        <div class="section-head">
+          <div class="section-title">🐶 わんちゃんケア</div>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">タップで切替</span>
+        </div>
+        <div class="meals-grid" style="margin-bottom:8px;">
+          <button class="meal-btn" id="dog-walkAm" onclick="toggleDogWalk('walkAm')">
+            <span>🌅 朝さんぽ</span>
+            <span id="dog-walkAm-label">未</span>
+          </button>
+          <button class="meal-btn" id="dog-walkPm" onclick="toggleDogWalk('walkPm')">
+            <span>🌇 夕さんぽ</span>
+            <span id="dog-walkPm-label">未</span>
+          </button>
+          <button class="meal-btn" id="dog-med" onclick="toggleDogMedicine()">
+            <span>💊 予防薬</span>
+            <span id="dog-med-label">今月 未</span>
+          </button>
+        </div>
+        <div class="meals-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:8px;">
+          <button class="meal-btn" id="dog-food" onclick="cycleDogState('food')">
+            <span>🍖 ごはん</span>
+            <span id="dog-food-label">未記録</span>
+          </button>
+          <button class="meal-btn" id="dog-poop" onclick="cycleDogState('poop')">
+            <span>💩 うんち</span>
+            <span id="dog-poop-label">未記録</span>
+          </button>
+        </div>
+        <div style="font-size:12px; font-weight:800; color:var(--text-sub); margin:4px 0 6px;">元気度</div>
+        <div class="mood-grid">
+          <button class="mood-btn" id="dog-genki-great" onclick="setDogGenki('great')"><span>🐕</span><span>元気</span></button>
+          <button class="mood-btn" id="dog-genki-good" onclick="setDogGenki('good')"><span>😊</span><span>ふつう</span></button>
+          <button class="mood-btn" id="dog-genki-calm" onclick="setDogGenki('calm')"><span>😴</span><span>まったり</span></button>
+          <button class="mood-btn" id="dog-genki-sick" onclick="setDogGenki('sick')"><span>🤒</span><span>不調</span></button>
+        </div>
+      </section>
     </main>
 
     <main id="tab-status" style="display:none;">
@@ -883,6 +928,30 @@
         </div>
         <canvas id="weightChart" height="170"></canvas>
       </section>
+
+      <section class="section" id="dogStatusSection" style="display:none;">
+        <div class="section-head">
+          <div class="section-title">🐶 わんちゃん（直近7日）</div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-box">
+            <div class="kpi-label">さんぽ</div>
+            <div class="kpi-num" id="kpiDogWalk">0 / 14 回</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">ごはん完食</div>
+            <div class="kpi-num" id="kpiDogFood">0 日</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">うんち（ゆるい・出ない）</div>
+            <div class="kpi-num" id="kpiDogPoop">0 日</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">今月の予防薬</div>
+            <div class="kpi-num" id="kpiDogMed">未</div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <main id="tab-custom" style="display:none;">
@@ -910,6 +979,10 @@
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
           <span style="font-size:13px; font-weight:700;">体重記録を表示する</span>
           <button class="mini-btn" id="toggleWeightBtn" onclick="toggleWeightVisibility()">ON</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <span style="font-size:13px; font-weight:700;">わんちゃんケアを表示する</span>
+          <button class="mini-btn" id="toggleDogBtn" onclick="toggleDogVisibility()">OFF</button>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span style="font-size:13px; font-weight:700;">目標起床時刻</span>
@@ -1008,7 +1081,10 @@
       { id: 'k_homework', cat: 'キッズ・家族', icon: '✏️', name: 'しゅくだい完了', xp: 30 },
       { id: 'k_prep', cat: 'キッズ・家族', icon: '🎒', name: 'あしたのじゅんび', xp: 20 },
       { id: 'k_help', cat: 'キッズ・家族', icon: '🧹', name: 'おてつだいした', xp: 25 },
-      { id: 'k_sleep9', cat: 'キッズ・家族', icon: '🛌', name: '21時にねた', xp: 30 }
+      { id: 'k_sleep9', cat: 'キッズ・家族', icon: '🛌', name: '21時にねた', xp: 30 },
+      { id: 'd_teeth', cat: 'わんちゃん', icon: '🦷', name: 'わんちゃん歯みがき', xp: 20 },
+      { id: 'd_brush', cat: 'わんちゃん', icon: '🪮', name: 'ブラッシング', xp: 15 },
+      { id: 'd_play', cat: 'わんちゃん', icon: '🎾', name: 'いっしょに遊んだ', xp: 15 }
     ];
 
     // 端末のローカル日付で YYYY-MM-DD を返す（toISOString は UTC のため使わない）
@@ -1028,6 +1104,7 @@
     let state = {
       theme: 'default',
       showWeight: true,
+      showDog: false,
       targetWakeMin: 420, // 07:00
       sound: true,
       tutorialDone: false,
@@ -1100,8 +1177,18 @@
     }
 
     // 既存データ互換：判定結果・クエスト数を持たない過去ログに、現時点の値を一度だけ固定する
+    // 現在のクエスト設定から獲得XPを引く（記録時点の値がないときだけ使う）
+    function lookupQuestXp(qid) {
+      const q = state.quests.find((item) => item.id === qid) || CATALOG.find((item) => item.id === qid);
+      return q ? q.xp : 20;
+    }
+
     function migrateLogs() {
       Object.values(state.logs).forEach((log) => {
+        if (!log.questXp) {
+          log.questXp = {};
+          (log.completedQuests || []).forEach((qid) => { log.questXp[qid] = lookupQuestXp(qid); });
+        }
         if (log.wakeMin !== null && log.wakeMin !== undefined && log.earlyWake === undefined) {
           log.earlyWake = log.wakeMin <= state.targetWakeMin;
         }
@@ -1186,9 +1273,10 @@
           else if (v === 2 || v === 3) xp += 5;
         });
         if (log.mood) xp += 10;
+        xp += dogXpOf(log);
         (log.completedQuests || []).forEach((qid) => {
-          const q = state.quests.find((item) => item.id === qid) || CATALOG.find((item) => item.id === qid);
-          xp += q ? q.xp : 20;
+          const fixed = log.questXp ? log.questXp[qid] : undefined;
+          xp += fixed !== undefined ? fixed : lookupQuestXp(qid);
         });
       });
       return xp;
@@ -1239,10 +1327,36 @@
       return state.currentDate === todayStr(0);
     }
 
+    function isViewingFuture() {
+      return state.currentDate > todayStr(0);
+    }
+
+    // 未来の日付では起床・就寝を記録できない
+    function blockIfFuture() {
+      if (!isViewingFuture()) return false;
+      showToast('未来の日付には記録できません');
+      return true;
+    }
+
+    // その日の画面に表示する就寝記録：当日の夜が未記録なら、0時以降に寝た前夜分を表示する
+    function sleepViewFor(dateStr) {
+      const own = state.logs[dateStr];
+      if (own && own.sleepMin !== null && own.sleepMin !== undefined) {
+        return { date: dateStr, value: own.sleepMin, prevNight: false };
+      }
+      const prevDate = prevDateStr(dateStr);
+      const prev = state.logs[prevDate];
+      if (prev && prev.sleepMin !== null && prev.sleepMin !== undefined && prev.sleepMin >= 1440) {
+        return { date: prevDate, value: prev.sleepMin, prevNight: true };
+      }
+      return { date: dateStr, value: null, prevNight: false };
+    }
+
     function stampWake() {
+      if (blockIfFuture()) return;
       const log = getDayLog(state.currentDate);
       if (!isViewingToday()) {
-        // 過去・未来の日付では現在時刻を使わない。未記録なら既定時刻で記録し、±15mで調整してもらう
+        // 過去の日付では現在時刻を使わない。未記録なら既定時刻で記録し、±15mで調整してもらう
         if (log.wakeMin !== null && log.wakeMin !== undefined) {
           showToast('時刻は±15mで調整できます');
           return;
@@ -1264,6 +1378,7 @@
     }
 
     function stampSleep() {
+      if (blockIfFuture()) return;
       if (!isViewingToday()) {
         const log = getDayLog(state.currentDate);
         if (log.sleepMin !== null && log.sleepMin !== undefined) {
@@ -1296,7 +1411,11 @@
     }
 
     function adjustTime(kind, delta) {
-      const log = getDayLog(state.currentDate);
+      if (blockIfFuture()) return;
+      getDayLog(state.currentDate);
+      // 就寝は画面に表示中の記録（前夜分を表示しているときは前日のログ）を調整する
+      const view = kind === 'sleep' ? sleepViewFor(state.currentDate) : null;
+      const log = view ? getDayLog(view.date) : getDayLog(state.currentDate);
       const key = kind === 'wake' ? 'wakeMin' : 'sleepMin';
       const hasValue = log[key] !== null && log[key] !== undefined;
       const base = hasValue ? log[key] : (kind === 'wake' ? 420 : 1380);
@@ -1307,6 +1426,9 @@
         log[key] = ((base + delta) % 1440 + 1440) % 1440;
       }
       if (kind === 'wake') log.earlyWake = log.wakeMin <= state.targetWakeMin;
+      if (view && view.prevNight && log.sleepMin < 1440) {
+        showToast(`前日(${view.date.slice(5)})の就寝 ${formatMin(log.sleepMin)} に変更`);
+      }
       playTone(640, 0.05);
       saveState();
       renderAll();
@@ -1350,10 +1472,13 @@
       const unit = THEMES[state.theme]?.unit || 'XP';
       if (idx === -1) {
         log.completedQuests.push(qid);
+        log.questXp = log.questXp || {};
+        log.questXp[qid] = xpVal;
         playTone(880, 0.1);
         showToast(`+${xpVal} ${unit} CLEAR!`);
       } else {
         log.completedQuests.splice(idx, 1);
+        if (log.questXp) delete log.questXp[qid];
         playTone(420, 0.06);
       }
       saveState();
@@ -1405,6 +1530,144 @@
       saveState();
     }
 
+    // ---------- わんちゃんケア（1匹分） ----------
+    const DOG_XP = { walk: 15, foodGood: 10, foodOther: 5, poop: 10, genki: 10, medicine: 20 };
+    const DOG_FOOD_STATES = [
+      { cls: '', label: '未記録' },
+      { cls: 'good', label: '🟢 完食' },
+      { cls: 'normal', label: '🟡 少し残す' },
+      { cls: 'heavy', label: '🔴 食べない' }
+    ];
+    const DOG_POOP_STATES = [
+      { cls: '', label: '未記録' },
+      { cls: 'good', label: '🟢 良い' },
+      { cls: 'normal', label: '🟡 ゆるい' },
+      { cls: 'heavy', label: '🔴 出ない' }
+    ];
+
+    function getDog(log) {
+      if (!log.dog) log.dog = { walkAm: false, walkPm: false, food: 0, poop: 0, genki: null, medicine: false };
+      return log.dog;
+    }
+
+    function dogXpOf(log) {
+      const d = log.dog;
+      if (!d) return 0;
+      let xp = 0;
+      if (d.walkAm) xp += DOG_XP.walk;
+      if (d.walkPm) xp += DOG_XP.walk;
+      if (d.food === 1) xp += DOG_XP.foodGood;
+      else if (d.food === 2 || d.food === 3) xp += DOG_XP.foodOther;
+      if (d.poop > 0) xp += DOG_XP.poop;
+      if (d.genki) xp += DOG_XP.genki;
+      if (d.medicine) xp += DOG_XP.medicine;
+      return xp;
+    }
+
+    // 指定日と同じ月に予防薬を記録した日（なければ null）
+    function dogMedicineDateInMonth(dateStr) {
+      const month = dateStr.slice(0, 7);
+      return Object.keys(state.logs).sort().find((d) => d.slice(0, 7) === month && state.logs[d].dog?.medicine) || null;
+    }
+
+    function dogUnit() {
+      return THEMES[state.theme]?.unit || 'XP';
+    }
+
+    function toggleDogWalk(key) {
+      const dog = getDog(getDayLog(state.currentDate));
+      dog[key] = !dog[key];
+      playTone(dog[key] ? 860 : 420, 0.08);
+      if (dog[key]) showToast(`さんぽ完了 +${DOG_XP.walk} ${dogUnit()}`);
+      saveState();
+      renderAll();
+    }
+
+    function cycleDogState(key) {
+      const dog = getDog(getDayLog(state.currentDate));
+      const next = ((dog[key] || 0) + 1) % 4;
+      dog[key] = next;
+      playTone(680 + next * 70, 0.07);
+      if (key === 'food') {
+        if (next === 1) showToast(`ごはん完食 +${DOG_XP.foodGood} ${dogUnit()}`);
+        else if (next > 1) showToast(`ごはん記録 +${DOG_XP.foodOther} ${dogUnit()}`);
+      } else if (next === 1) {
+        showToast(`うんち記録 +${DOG_XP.poop} ${dogUnit()}`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setDogGenki(v) {
+      const dog = getDog(getDayLog(state.currentDate));
+      dog.genki = dog.genki === v ? null : v;
+      playTone(740, 0.08);
+      if (dog.genki) showToast(`元気度を記録 +${DOG_XP.genki} ${dogUnit()}`);
+      saveState();
+      renderAll();
+    }
+
+    function toggleDogMedicine() {
+      const dog = getDog(getDayLog(state.currentDate));
+      const doneDate = dogMedicineDateInMonth(state.currentDate);
+      if (!dog.medicine && doneDate) {
+        showToast(`今月は ${doneDate.slice(5)} に記録済みです`);
+        return;
+      }
+      dog.medicine = !dog.medicine;
+      playTone(dog.medicine ? 900 : 420, 0.09);
+      if (dog.medicine) showToast(`予防薬OK +${DOG_XP.medicine} ${dogUnit()}`);
+      saveState();
+      renderAll();
+    }
+
+    function renderDogSection(log) {
+      document.getElementById('dogSection').style.display = state.showDog ? 'block' : 'none';
+      if (!state.showDog) return;
+      const dog = log.dog || {};
+      ['walkAm', 'walkPm'].forEach((k) => {
+        document.getElementById(`dog-${k}`).className = `meal-btn ${dog[k] ? 'good' : ''}`;
+        document.getElementById(`dog-${k}-label`).textContent = dog[k] ? '🟢 済' : '未';
+      });
+      [['food', DOG_FOOD_STATES], ['poop', DOG_POOP_STATES]].forEach(([k, states]) => {
+        const st = states[dog[k] || 0];
+        document.getElementById(`dog-${k}`).className = `meal-btn ${st.cls}`;
+        document.getElementById(`dog-${k}-label`).textContent = st.label;
+      });
+      const medDate = dogMedicineDateInMonth(state.currentDate);
+      document.getElementById('dog-med').className = `meal-btn ${medDate ? 'good' : ''}`;
+      document.getElementById('dog-med-label').textContent = !medDate
+        ? '今月 未'
+        : (medDate === state.currentDate ? '🟢 今日 済' : `🟢 ${medDate.slice(5)} 済`);
+      ['great', 'good', 'calm', 'sick'].forEach((g) => {
+        document.getElementById(`dog-genki-${g}`).classList.toggle('active', dog.genki === g);
+      });
+    }
+
+    function renderDogStatus() {
+      document.getElementById('dogStatusSection').style.display = state.showDog ? 'block' : 'none';
+      if (!state.showDog) return;
+      let walks = 0, foodDays = 0, poopIssues = 0;
+      for (let i = 6; i >= 0; i--) {
+        const dog = state.logs[todayStr(-i)]?.dog;
+        if (!dog) continue;
+        walks += (dog.walkAm ? 1 : 0) + (dog.walkPm ? 1 : 0);
+        if (dog.food === 1) foodDays++;
+        if (dog.poop === 2 || dog.poop === 3) poopIssues++;
+      }
+      document.getElementById('kpiDogWalk').textContent = `${walks} / 14 回`;
+      document.getElementById('kpiDogFood').textContent = `${foodDays} 日`;
+      document.getElementById('kpiDogPoop').textContent = `${poopIssues} 日`;
+      const medDate = dogMedicineDateInMonth(todayStr(0));
+      document.getElementById('kpiDogMed').textContent = medDate ? `済 (${medDate.slice(5)})` : '未';
+    }
+
+    function toggleDogVisibility() {
+      state.showDog = !state.showDog;
+      saveState();
+      renderAll();
+    }
+
     function toggleWeightVisibility() {
       state.showWeight = !state.showWeight;
       saveState();
@@ -1431,7 +1694,7 @@
     }
 
     function renderCatalog() {
-      const cats = ['すべて', '朝・覚醒', '食事・減量', '運動・代謝', '夜・睡眠', 'キッズ・家族'];
+      const cats = ['すべて', '朝・覚醒', '食事・減量', '運動・代謝', '夜・睡眠', 'キッズ・家族', 'わんちゃん'];
       const tabsEl = document.getElementById('catTabs');
       tabsEl.innerHTML = cats.map((c) => `
         <button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
@@ -1498,7 +1761,7 @@
     function hasRecord(l) {
       return (l.wakeMin !== null && l.wakeMin !== undefined) ||
         (l.sleepMin !== null && l.sleepMin !== undefined) ||
-        !!l.weightSaved || !!l.mood ||
+        !!l.weightSaved || !!l.mood || dogXpOf(l) > 0 ||
         (l.completedQuests || []).length > 0 ||
         ['breakfast', 'lunch', 'dinner'].some((m) => (l.meals?.[m] || 0) > 0);
     }
@@ -1516,9 +1779,18 @@
           meals: { breakfast: 1, lunch: (i % 2) + 1, dinner: (i % 3) + 1 },
           completedQuests: state.quests.slice(0, doneCount).map((q) => q.id),
           mood: ['great', 'good', 'ok'][i % 3],
-          questTotal: state.quests.length
+          questTotal: state.quests.length,
+          dog: {
+            walkAm: true,
+            walkPm: i % 4 !== 0,
+            food: [1, 1, 2][i % 3],
+            poop: i % 5 === 0 ? 2 : 1,
+            genki: ['great', 'good', 'great', 'calm'][i % 4],
+            medicine: i === 13
+          }
         };
         state.logs[d].earlyWake = state.logs[d].wakeMin <= state.targetWakeMin;
+        state.logs[d].questXp = Object.fromEntries(state.quests.slice(0, doneCount).map((q) => [q.id, q.xp]));
       }
       playTone(900, 0.12);
       showToast('14日分デモ読込完了!');
@@ -1548,9 +1820,12 @@
 
       const log = getDayLog(state.currentDate);
       document.getElementById('wakeTimeVal').textContent = formatMin(log.wakeMin);
-      document.getElementById('sleepTimeVal').textContent = formatMin(log.sleepMin);
+      const sleepView = sleepViewFor(state.currentDate);
+      document.getElementById('sleepTimeVal').textContent = formatMin(sleepView.value);
+      document.getElementById('sleepLabel').textContent = sleepView.prevNight ? '🌙 就寝（前夜）' : '🌙 就寝';
       document.getElementById('wakeBtn').classList.toggle('done', log.wakeMin !== null);
       document.getElementById('sleepBtn').classList.toggle('done', log.sleepMin !== null);
+      document.getElementById('sleepGrid').classList.toggle('locked', isViewingFuture());
 
       const sleepDur = sleepDurationFor(state.currentDate);
       if (sleepDur !== null) {
@@ -1595,6 +1870,8 @@
       ['great', 'good', 'ok', 'tired'].forEach((md) => {
         document.getElementById(`mood-${md}`).classList.toggle('active', log.mood === md);
       });
+
+      renderDogSection(log);
     }
 
     function renderStatusTab() {
@@ -1621,6 +1898,7 @@
         cells.push(`<div class="heat-cell ${cls}" title="${d}">${d.slice(8)}</div>`);
       }
       heatEl.innerHTML = cells.join('');
+      renderDogStatus();
 
       document.getElementById('weightChartSection').style.display = state.showWeight ? 'block' : 'none';
       if (state.showWeight && typeof Chart !== 'undefined') {
@@ -1664,6 +1942,7 @@
       `).join('');
 
       document.getElementById('toggleWeightBtn').textContent = state.showWeight ? 'ON' : 'OFF';
+      document.getElementById('toggleDogBtn').textContent = state.showDog ? 'ON' : 'OFF';
       document.getElementById('settingsWakeVal').textContent = formatMin(state.targetWakeMin);
 
       const cqEl = document.getElementById('customQuestList');
