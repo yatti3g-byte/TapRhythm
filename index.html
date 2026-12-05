@@ -380,15 +380,17 @@
     }
 
     .step-btn {
-      width: 42px;
+      min-width: 52px;
+      padding: 0 8px;
       height: 42px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-main);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .meals-grid {
@@ -854,8 +856,8 @@
           <span id="rankTitle">ROOKIE</span>
         </div>
         <div class="stats-pills">
-          <div class="pill">🔥 <span id="streakCount">0</span></div>
-          <div class="pill">🛡️ <span id="shieldCount">0</span></div>
+          <div class="pill" style="cursor:pointer;" title="連続記録日数" onclick="explainPill('streak')">🔥 <span id="streakCount">0</span></div>
+          <div class="pill" style="cursor:pointer;" title="シールド（7日連続ごとに1つ）" onclick="explainPill('shield')">🛡️ <span id="shieldCount">0</span></div>
           <button class="icon-btn" onclick="openThemeModal()" title="テーマ変更">🎨</button>
           <button class="icon-btn" onclick="toggleSound()" id="soundBtn" title="サウンド">🔊</button>
         </div>
@@ -881,7 +883,7 @@
       <section class="section">
         <div class="section-head">
           <div class="section-title">💤 睡眠・生活リズム</div>
-          <span style="font-size:11px; color:var(--text-sub); font-weight:700;" id="targetWakeLabel">目標 07:00</span>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;" id="targetWakeLabel">目標 ☀️07:00 🌙23:00</span>
         </div>
         <div class="sleep-grid" id="sleepGrid">
           <div class="sleep-box">
@@ -921,15 +923,15 @@
         </div>
         <div class="meals-grid">
           <button class="meal-btn" id="meal-breakfast" onclick="cycleMeal('breakfast')">
-            <span>🌅 朝</span>
+            <span>🌅 朝ごはん</span>
             <span id="meal-breakfast-label">未記録</span>
           </button>
           <button class="meal-btn" id="meal-lunch" onclick="cycleMeal('lunch')">
-            <span>☀️ 昼</span>
+            <span>☀️ 昼ごはん</span>
             <span id="meal-lunch-label">未記録</span>
           </button>
           <button class="meal-btn" id="meal-dinner" onclick="cycleMeal('dinner')">
-            <span>🌙 夜</span>
+            <span>🌙 夜ごはん</span>
             <span id="meal-dinner-label">未記録</span>
           </button>
         </div>
@@ -1088,6 +1090,14 @@
             <button class="tiny-btn" onclick="changeTargetWake(30)">+30m</button>
           </div>
         </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+          <span style="font-size:13px; font-weight:700;">目標就寝時刻</span>
+          <div>
+            <button class="tiny-btn" onclick="changeTargetSleep(-30)">-30m</button>
+            <span id="settingsSleepVal" style="font-weight:800; margin:0 6px;">23:00</span>
+            <button class="tiny-btn" onclick="changeTargetSleep(30)">+30m</button>
+          </div>
+        </div>
       </section>
 
       <section class="section">
@@ -1233,6 +1243,7 @@
       showWeight: true,
       showDog: false,
       targetWakeMin: 420, // 07:00
+      targetSleepMin: 1380, // 23:00（0時以降は 1440 以上で保持）
       sound: true,
       tutorialDone: false,
       currentDate: todayStr(0),
@@ -1392,7 +1403,10 @@
           const early = log.earlyWake !== undefined ? log.earlyWake : log.wakeMin <= state.targetWakeMin;
           if (early) xp += 15;
         }
-        if (log.sleepMin !== null && log.sleepMin !== undefined) xp += 15;
+        if (log.sleepMin !== null && log.sleepMin !== undefined) {
+          xp += 15;
+          if (log.sleepOnTime === true) xp += 15; // 記録時点の早寝判定（旧データは判定なし）
+        }
         if (log.weightSaved) xp += 15;
         ['breakfast', 'lunch', 'dinner'].forEach((m) => {
           const v = log.meals?.[m] || 0;
@@ -1551,6 +1565,7 @@
         // 0〜11時の就寝はその夜の日付またぎ（翌日の未明）として保存
         if (p.hour < 12) value += 1440;
         log.sleepMin = value;
+        markSleepOnTime(log);
       }
       closeModal('timePickerModal');
       playTone(p.kind === 'wake' ? 780 : 520, 0.1);
@@ -1632,13 +1647,15 @@
         const prevDate = prevDateStr(state.currentDate);
         const prevLog = getDayLog(prevDate);
         prevLog.sleepMin = now + 1440;
+        markSleepOnTime(prevLog);
         playTone(520, 0.1);
-        showToast(`前日(${prevDate.slice(5)})の就寝として記録 +15 XP`);
+        showToast(`前日(${prevDate.slice(5)})の就寝として記録 +${prevLog.sleepOnTime ? 30 : 15} XP`);
       } else {
         const log = getDayLog(state.currentDate);
         log.sleepMin = now;
+        markSleepOnTime(log);
         playTone(520, 0.1);
-        showToast('就寝打刻 +15 XP');
+        showToast(log.sleepOnTime ? '早寝ボーナス +30 XP!' : '就寝打刻 +15 XP');
       }
       saveState();
       renderAll();
@@ -1660,6 +1677,7 @@
         log[key] = ((base + delta) % 1440 + 1440) % 1440;
       }
       if (kind === 'wake') log.earlyWake = log.wakeMin <= state.targetWakeMin;
+      else markSleepOnTime(log);
       if (view && view.prevNight && log.sleepMin < 1440) {
         showToast(`前日(${view.date.slice(5)})の就寝 ${formatMin(log.sleepMin)} に変更`);
       }
@@ -1908,6 +1926,29 @@
       renderAll();
     }
 
+    // 就寝時刻を「夜の時間軸」にそろえる（0〜11:59 は翌日未明として 1440 以上に）
+    function sleepNightMin(v) {
+      return v < SLEEP_DAY_START ? v + 1440 : v;
+    }
+
+    // 記録時点の目標就寝時刻で早寝を判定して保持する
+    function markSleepOnTime(log) {
+      if (log.sleepMin === null || log.sleepMin === undefined) return;
+      log.sleepOnTime = sleepNightMin(log.sleepMin) <= sleepNightMin(state.targetSleepMin ?? 1380);
+    }
+
+    function changeTargetSleep(delta) {
+      const cur = sleepNightMin(state.targetSleepMin ?? 1380);
+      state.targetSleepMin = ((cur + delta - SLEEP_DAY_START) % 1440 + 1440) % 1440 + SLEEP_DAY_START;
+      saveState();
+      renderAll();
+    }
+
+    function explainPill(kind) {
+      if (kind === 'streak') showToast(`🔥 連続記録 ${computeStreak()}日`);
+      else showToast('🛡️ 7日連続ごとに1つ獲得');
+    }
+
     function changeTargetWake(delta) {
       state.targetWakeMin = ((state.targetWakeMin + delta) % 1440 + 1440) % 1440;
       saveState();
@@ -2024,6 +2065,7 @@
           }
         };
         state.logs[d].earlyWake = state.logs[d].wakeMin <= state.targetWakeMin;
+        markSleepOnTime(state.logs[d]);
         state.logs[d].questXp = Object.fromEntries(state.quests.slice(0, doneCount).map((q) => [q.id, q.xp]));
       }
       playTone(900, 0.12);
@@ -2050,7 +2092,7 @@
       document.getElementById('currentDateLabel').textContent = isToday
         ? `今日 (${state.currentDate.slice(5)})`
         : state.currentDate;
-      document.getElementById('targetWakeLabel').textContent = `目標 ${formatMin(state.targetWakeMin)}`;
+      document.getElementById('targetWakeLabel').textContent = `目標 ☀️${formatMin(state.targetWakeMin)} 🌙${formatMin(state.targetSleepMin ?? 1380)}`;
 
       const log = getDayLog(state.currentDate);
       document.getElementById('wakeTimeVal').textContent = formatMin(log.wakeMin);
@@ -2178,6 +2220,7 @@
       document.getElementById('toggleWeightBtn').textContent = state.showWeight ? 'ON' : 'OFF';
       document.getElementById('toggleDogBtn').textContent = state.showDog ? 'ON' : 'OFF';
       document.getElementById('settingsWakeVal').textContent = formatMin(state.targetWakeMin);
+      document.getElementById('settingsSleepVal').textContent = formatMin(state.targetSleepMin ?? 1380);
 
       const cqEl = document.getElementById('customQuestList');
       cqEl.innerHTML = state.quests.map((q) => `
