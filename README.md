@@ -1,5 +1,7 @@
 # TapRhythm
 
+公開ページ: https://yatti3g-byte.github.io/TapRhythm/
+
 **タップだけで続ける、家族の生活リズム＆習慣クエスト**
 *Tap-only habit & daily-rhythm tracker for the whole family.*
 
@@ -20,7 +22,7 @@ TapRhythm は、睡眠・体重・食事・毎日の習慣をすべてタップ�
 
 - **クエストカタログ** — 大人向け（朝・食事・運動・睡眠）、子ども向け（はみがき・しゅくだい・おてつだい）、わんちゃん向け（歯みがき・ブラッシング・あそび）
 - **わんちゃんケア（1匹分）** — 朝・夕のさんぽ、ごはんの食べ具合、うんちの状態、元気度、月1回の予防薬をタップで記録。設定画面でON/OFFでき、STATUS画面に直近7日の集計を表示
-- **シェアカード** — 「わんちゃん週間レポート」「ストリーク記念」「チャレンジ結果」を1080×1350の画像で作成し、SNSに共有（体重・体調は載せない）
+- **シェアカード** — 「わんちゃん週間レポート」「ストリーク記念」「チャレンジ結果」を1080×1350の画像で作成し、SNSに共有。アプリやチャレンジ参加用のQRコード付き（体重・体調は載せない）
 - **友だちチャレンジ** — 7日間の「朝夕さんぽ」「早起き」「早寝」「クエスト全クリア」をリンクで友だちと一緒に。サーバーなしで、記録はそれぞれの端末に保存
 - **振り返り** — 30日ヒートマップ、直近14日の体重グラフ
 
@@ -37,6 +39,7 @@ GitHub Pages で公開する場合は、リポジトリの **Settings → Pages*
 ## 使用ライブラリ
 
 - [Chart.js](https://www.chartjs.org/) 4.4.1（CDN）
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4（`vendor/` に同梱、MIT License、© Kazuhiko Arase）
 - Google Fonts: M PLUS Rounded 1c / Orbitron / Zen Maru Gothic
 
 ## ロードマップ

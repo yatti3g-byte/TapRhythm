@@ -3,12 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TapRhythm</title>
-  <meta name="description" content="TapRhythm — タップだけで続ける、家族の生活リズム＆習慣クエスト" />
+  <title>TapRhythm（タップリズム）｜タップだけで続く 睡眠・習慣・わんちゃんケア記録アプリ</title>
+  <meta name="description" content="TapRhythm（タップリズム）は、睡眠・体重・食事・毎日の習慣を文字入力なしのタップだけで記録できる無料の習慣トラッカー。わんちゃんのさんぽ・ごはん・予防薬も記録でき、家族や友だちと7日間チャレンジを楽しめます。" />
+  <link rel="canonical" href="https://yatti3g-byte.github.io/TapRhythm/" />
+  <meta name="theme-color" content="#0a0e17" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TapRhythm" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:url" content="https://yatti3g-byte.github.io/TapRhythm/" />
+  <meta property="og:title" content="TapRhythm（タップリズム）｜タップだけで続く 睡眠・習慣・わんちゃんケア記録アプリ" />
+  <meta property="og:description" content="TapRhythm（タップリズム）は、睡眠・体重・食事・毎日の習慣を文字入力なしのタップだけで記録できる無料の習慣トラッカー。わんちゃんのさんぽ・ごはん・予防薬も記録でき、家族や友だちと7日間チャレンジを楽しめます。" />
+  <meta property="og:image" content="https://yatti3g-byte.github.io/TapRhythm/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TapRhythm タップだけで続く、家族の生活リズム" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TapRhythm（タップリズム）｜タップだけで続く 睡眠・習慣・わんちゃんケア記録アプリ" />
+  <meta name="twitter:description" content="TapRhythm（タップリズム）は、睡眠・体重・食事・毎日の習慣を文字入力なしのタップだけで記録できる無料の習慣トラッカー。わんちゃんのさんぽ・ごはん・予防薬も記録でき、家族や友だちと7日間チャレンジを楽しめます。" />
+  <meta name="twitter:image" content="https://yatti3g-byte.github.io/TapRhythm/og-image.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "TapRhythm",
+  "alternateName": "タップリズム",
+  "url": "https://yatti3g-byte.github.io/TapRhythm/",
+  "description": "TapRhythm（タップリズム）は、睡眠・体重・食事・毎日の習慣を文字入力なしのタップだけで記録できる無料の習慣トラッカー。わんちゃんのさんぽ・ごはん・予防薬も記録でき、家族や友だちと7日間チャレンジを楽しめます。",
+  "inLanguage": "ja",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "JavaScriptが必要です",
+  "isAccessibleForFree": true,
+  "image": "https://yatti3g-byte.github.io/TapRhythm/og-image.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "featureList": [
+    "起床・就寝のワンタップ記録と睡眠時間の自動計算",
+    "体重・食事・体調のタップ記録",
+    "習慣クエストとXP・レベル・ストリーク",
+    "わんちゃんのさんぽ・ごはん・うんち・予防薬の記録",
+    "友だちと7日間チャレンジ",
+    "SNS向けシェアカード（QRコード付き）"
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Orbitron:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="vendor/qrcode.js" defer></script>
   <style>
     :root {
       --bg-main: #0a0e17;
@@ -123,6 +172,7 @@
     }
 
     .brand {
+      margin: 0;
       font-family: var(--font-display);
       font-size: 13px;
       font-weight: 800;
@@ -954,6 +1004,24 @@
       -webkit-user-select: text;
     }
 
+    .about-section p,
+    .about-section li {
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .about-section ul {
+      margin: 0 0 6px;
+      padding-left: 18px;
+    }
+
+    .about-section a {
+      color: var(--accent);
+    }
+
     .xp-toast {
       position: fixed;
       top: 76px;
@@ -984,11 +1052,12 @@
   </style>
 </head>
 <body data-theme="default">
+  <noscript><p style="padding:16px;">TapRhythmを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
   <div id="xpToast" class="xp-toast">+20 XP</div>
 
   <div class="app-shell">
     <header class="top-header">
-      <div class="brand">Tap<span>Rhythm</span></div>
+      <h1 class="brand">Tap<span>Rhythm</span></h1>
       <div class="top-row">
         <div class="rank-badge">
           <span id="lvLabel">LV.1</span>
@@ -1280,6 +1349,19 @@
           <button class="mini-btn" onclick="openCatalogModal()">＋ カタログ追加</button>
         </div>
         <div id="customQuestList"></div>
+      </section>
+
+      <section class="section about-section">
+        <h2 class="section-title" style="margin:0 0 8px;">ℹ️ TapRhythmについて</h2>
+        <p>TapRhythm（タップリズム）は、睡眠・体重・食事・毎日の習慣を、文字入力なしのタップだけで記録できる無料の習慣トラッカーです。</p>
+        <ul>
+          <li>起床・就寝をワンタップで打刻し、睡眠時間を自動で計算</li>
+          <li>習慣クエストでXP・レベル・ストリークがたまる</li>
+          <li>わんちゃんのさんぽ・ごはん・うんち・予防薬もまとめて記録</li>
+          <li>友だちと7日間チャレンジ、QRコード付きのシェアカード</li>
+        </ul>
+        <p>記録はこの端末のブラウザにだけ保存され、サーバーには送られません。</p>
+        <p><a href="https://github.com/yatti3g-byte/TapRhythm" target="_blank" rel="noopener">ソースコード（GitHub）</a></p>
       </section>
     </main>
 
@@ -2217,7 +2299,39 @@
     }
 
     // 共通の台紙：背景・パネル・タイトル・フッター
-    function cardBase(title, sub) {
+    // QRコード（白地・黒モジュール・余白4マス）。ライブラリがなければ描かない
+    function drawQr(ctx, url, x, y, maxSize) {
+      if (typeof qrcode === 'undefined') return false;
+      try {
+        // 画面表示の読み取り用なので誤り訂正はLにして、モジュールを大きくする
+        const qr = qrcode(0, 'L');
+        qr.addData(url);
+        qr.make();
+        const n = qr.getModuleCount();
+        const cell = Math.floor(maxSize / (n + 8));
+        const size = cell * (n + 8);
+        const ox = x + (maxSize - size);
+        const oy = y + (maxSize - size) / 2;
+        roundRect(ctx, ox, oy, size, size, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.stroke();
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < n; r++) {
+          for (let col = 0; col < n; col++) {
+            if (qr.isDark(r, col)) ctx.fillRect(ox + (col + 4) * cell, oy + (r + 4) * cell, cell, cell);
+          }
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // 共通の台紙：背景・パネル・タイトル・フッター（ブランド＋QR）
+    function cardBase(title, sub, qrUrl, qrCaption) {
       const c = cardColors();
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
@@ -2236,19 +2350,23 @@
       ctx.globalAlpha = 1;
       text(ctx, title, 120, 200, `800 58px ${c.body}`, c.text);
       text(ctx, sub, 120, 262, `700 34px ${c.body}`, c.sub);
-      text(ctx, 'Tap', 120, 1222, `800 46px ${c.display}`, c.text);
+      ctx.fillStyle = c.card2;
+      ctx.fillRect(120, 1058, 840, 3);
+      text(ctx, 'Tap', 120, 1140, `800 50px ${c.display}`, c.text);
       const tapW = ctx.measureText('Tap').width;
-      text(ctx, 'Rhythm', 120 + tapW, 1222, `800 46px ${c.display}`, c.accent);
-      text(ctx, '#TapRhythm', 960, 1222, `700 30px ${c.body}`, c.sub, 'right');
+      text(ctx, 'Rhythm', 120 + tapW, 1140, `800 50px ${c.display}`, c.accent);
+      const hasQr = drawQr(ctx, qrUrl, 750, 1068, 210);
+      if (hasQr) text(ctx, qrCaption, 120, 1192, `700 30px ${c.body}`, c.sub);
+      text(ctx, '#TapRhythm', 120, hasQr ? 1238 : 1192, `700 28px ${c.body}`, c.sub);
       return { canvas, ctx, c };
     }
 
     function statBox(ctx, c, x, y, label, value) {
-      roundRect(ctx, x, y, 405, 190, 28);
+      roundRect(ctx, x, y, 405, 180, 28);
       ctx.fillStyle = c.card2;
       ctx.fill();
-      text(ctx, label, x + 32, y + 62, `700 32px ${c.body}`, c.sub);
-      text(ctx, value, x + 32, y + 150, `800 70px ${c.display}`, c.text);
+      text(ctx, label, x + 32, y + 58, `700 32px ${c.body}`, c.sub);
+      text(ctx, value, x + 32, y + 142, `800 68px ${c.display}`, c.text);
     }
 
     function dogWeekStats() {
@@ -2268,24 +2386,27 @@
       return stats;
     }
 
+    let cardUrl = PUBLIC_URL;
+
     function drawDogCard() {
       const st = dogWeekStats();
-      const { canvas, ctx, c } = cardBase('今週のわんちゃんレポート', `${mdLabel(st.days[0].date)} 〜 ${mdLabel(st.days[6].date)}`);
+      cardUrl = PUBLIC_URL;
+      const { canvas, ctx, c } = cardBase('今週のわんちゃんレポート', `${mdLabel(st.days[0].date)} 〜 ${mdLabel(st.days[6].date)}`, cardUrl, 'QRでアプリを開く');
       st.days.forEach((d, i) => {
         const x = 180 + i * 120;
         ctx.globalAlpha = d.walks === 1 ? 0.45 : 1;
-        drawPaw(ctx, x, 400, 78, d.walks > 0 ? c.accent : c.card2);
+        drawPaw(ctx, x, 375, 76, d.walks > 0 ? c.accent : c.card2);
         ctx.globalAlpha = 1;
         const wd = WEEKDAYS[new Date(d.date + 'T00:00:00').getDay()];
-        text(ctx, wd, x, 500, `800 30px ${c.body}`, c.text, 'center');
-        text(ctx, `${d.walks}回`, x, 540, `700 26px ${c.body}`, c.sub, 'center');
+        text(ctx, wd, x, 470, `800 30px ${c.body}`, c.text, 'center');
+        text(ctx, `${d.walks}回`, x, 508, `700 26px ${c.body}`, c.sub, 'center');
       });
-      statBox(ctx, c, 120, 600, 'さんぽ', `${st.walks} / 14回`);
-      statBox(ctx, c, 555, 600, 'ごはん完食', `${st.food}日`);
-      statBox(ctx, c, 120, 820, 'うんち 良好', `${st.poopGood}日`);
-      statBox(ctx, c, 555, 820, '今月の予防薬', st.med ? '済' : '未');
+      statBox(ctx, c, 120, 550, 'さんぽ', `${st.walks} / 14回`);
+      statBox(ctx, c, 555, 550, 'ごはん完食', `${st.food}日`);
+      statBox(ctx, c, 120, 755, 'うんち 良好', `${st.poopGood}日`);
+      statBox(ctx, c, 555, 755, '今月の予防薬', st.med ? '済' : '未');
       const genkiLabel = { great: '元気', good: 'ふつう', calm: 'まったり', sick: '不調' }[st.topGenki];
-      text(ctx, genkiLabel ? `いちばん多かった元気度：${genkiLabel}` : '元気度：記録なし', 120, 1095, `700 36px ${c.body}`, c.text);
+      text(ctx, genkiLabel ? `いちばん多かった元気度：${genkiLabel}` : '元気度：記録なし', 120, 1010, `700 36px ${c.body}`, c.text);
       cardText = `今週のわんちゃんレポート🐾 さんぽ${st.walks}回・ごはん完食${st.food}日 #TapRhythm #わんちゃんさんぽ`;
       return canvas;
     }
@@ -2293,20 +2414,21 @@
     function drawStreakCard() {
       const info = computeStreakInfo();
       const n = info.streak;
-      const { canvas, ctx, c } = cardBase('連続記録', mdLabel(todayStr(0)));
-      text(ctx, String(n), 540, 600, `800 260px ${c.display}`, c.accent, 'center');
-      text(ctx, '日連続', 540, 700, `800 64px ${c.body}`, c.text, 'center');
+      cardUrl = PUBLIC_URL;
+      const { canvas, ctx, c } = cardBase('連続記録', mdLabel(todayStr(0)), cardUrl, 'QRでアプリを開く');
+      text(ctx, String(n), 540, 560, `800 240px ${c.display}`, c.accent, 'center');
+      text(ctx, '日連続', 540, 650, `800 60px ${c.body}`, c.text, 'center');
       const next = STREAK_MILESTONES.find((m) => m > n);
       const line = STREAK_MILESTONES.includes(n)
         ? `${n}日 達成おめでとう！`
         : (next ? `次の目標 ${next}日まで あと${next - n}日` : 'すごい！記録更新中');
-      text(ctx, line, 540, 790, `800 44px ${c.body}`, STREAK_MILESTONES.includes(n) ? c.accent2 : c.sub, 'center');
-      text(ctx, `シールドで守った日 ${info.protectedDays.length}日 ・ 所持 ${info.shields}`, 540, 850, `700 32px ${c.body}`, c.sub, 'center');
+      text(ctx, line, 540, 730, `800 42px ${c.body}`, STREAK_MILESTONES.includes(n) ? c.accent2 : c.sub, 'center');
+      text(ctx, `シールドで守った日 ${info.protectedDays.length}日 ・ 所持 ${info.shields}`, 540, 785, `700 30px ${c.body}`, c.sub, 'center');
       for (let i = 0; i < 30; i++) {
         const d = todayStr(i - 29);
-        const x = 126 + (i % 10) * 84;
-        const y = 900 + Math.floor(i / 10) * 84;
-        roundRect(ctx, x, y, 72, 72, 16);
+        const x = 195 + (i % 10) * 70;
+        const y = 820 + Math.floor(i / 10) * 70;
+        roundRect(ctx, x, y, 60, 60, 14);
         if (info.protectedDays.includes(d)) {
           ctx.setLineDash([8, 6]);
           ctx.strokeStyle = c.accent;
@@ -2326,31 +2448,33 @@
       const ch = state.challenges[index];
       const def = CHALLENGES[ch.type];
       const pr = challengeProgress(ch);
-      const { canvas, ctx, c } = cardBase(`7日間「${def.name}」`, `${mdLabel(ch.start)} 〜 ${mdLabel(addDays(ch.start, 6))}`);
-      text(ctx, `${pr.done} / 7`, 540, 560, `800 200px ${c.display}`, c.accent, 'center');
-      text(ctx, '日 達成', 540, 650, `800 60px ${c.body}`, c.text, 'center');
+      // 期間中は参加用リンク、終了後はアプリのトップ
+      cardUrl = pr.ended ? PUBLIC_URL : challengeLink(ch);
+      const { canvas, ctx, c } = cardBase(`7日間「${def.name}」`, `${mdLabel(ch.start)} 〜 ${mdLabel(addDays(ch.start, 6))}`, cardUrl, pr.ended ? 'QRでアプリを開く' : 'QRからチャレンジに参加');
+      text(ctx, `${pr.done} / 7`, 540, 530, `800 190px ${c.display}`, c.accent, 'center');
+      text(ctx, '日 達成', 540, 615, `800 58px ${c.body}`, c.text, 'center');
       pr.days.forEach((d, i) => {
         const x = 180 + i * 120;
         ctx.beginPath();
-        ctx.arc(x, 790, 46, 0, Math.PI * 2);
+        ctx.arc(x, 730, 44, 0, Math.PI * 2);
         if (d.status === 'done') {
           ctx.fillStyle = c.good;
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 8;
           ctx.beginPath();
-          ctx.moveTo(x - 20, 790);
-          ctx.lineTo(x - 5, 806);
-          ctx.lineTo(x + 22, 775);
+          ctx.moveTo(x - 19, 730);
+          ctx.lineTo(x - 5, 745);
+          ctx.lineTo(x + 21, 716);
           ctx.stroke();
         } else {
           ctx.fillStyle = c.card2;
           ctx.fill();
         }
-        text(ctx, mdLabel(d.date), x, 880, `700 24px ${c.body}`, c.sub, 'center');
+        text(ctx, mdLabel(d.date), x, 812, `700 24px ${c.body}`, c.sub, 'center');
       });
-      text(ctx, pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 990, `800 48px ${c.body}`, c.accent2, 'center');
-      text(ctx, 'いっしょにやろう → TapRhythm', 540, 1060, `700 32px ${c.body}`, c.sub, 'center');
+      text(ctx, pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 910, `800 48px ${c.body}`, c.accent2, 'center');
+      text(ctx, pr.ended ? 'あなたもTapRhythmで続けてみよう' : 'QRコードから、いっしょに参加しよう', 540, 975, `700 32px ${c.body}`, c.sub, 'center');
       cardText = `7日間「${def.name}」チャレンジ ${pr.done}/7日 達成！ #TapRhythm`;
       return canvas;
     }
@@ -2373,7 +2497,7 @@
         if (cardBlob && navigator.canShare) {
           const file = new File([cardBlob], 'taprhythm.png', { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], text: cardText });
+            await navigator.share({ files: [file], text: `${cardText} ${cardUrl}` });
             return;
           }
         }
