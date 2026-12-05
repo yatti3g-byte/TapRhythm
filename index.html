@@ -717,6 +717,102 @@
       background: color-mix(in srgb, var(--accent-3) 16%, var(--bg-card));
     }
 
+    .tap-edit {
+      cursor: pointer;
+      border-bottom: 2px dashed var(--border);
+      display: inline-block;
+      padding: 0 4px;
+    }
+
+    .weight-val.tap-edit {
+      display: block;
+    }
+
+    .picker-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin: 10px 0 6px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .time-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .time-chip:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .time-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    body[data-theme="default"] .time-chip.active,
+    body[data-theme="default"] .pad-ok {
+      color: #061018;
+    }
+
+    .pad-display {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      margin: 6px 0 0;
+    }
+
+    .pad-display .placeholder {
+      color: var(--text-sub);
+      opacity: 0.6;
+    }
+
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pad-key {
+      height: 56px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .pad-key:active {
+      transform: scale(0.96);
+    }
+
+    .pad-ok {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 16px;
+    }
+
     .xp-toast {
       position: fixed;
       top: 76px;
@@ -790,7 +886,7 @@
         <div class="sleep-grid" id="sleepGrid">
           <div class="sleep-box">
             <div style="font-size:12px; font-weight:800;">☀️ 起床</div>
-            <div class="sleep-time" id="wakeTimeVal">--:--</div>
+            <div class="sleep-time tap-edit" id="wakeTimeVal" onclick="openTimePicker('wake')">--:--</div>
             <button class="action-btn" id="wakeBtn" onclick="stampWake()">起きた！</button>
             <div class="adjust-row">
               <button class="tiny-btn" onclick="adjustTime('wake', -15)">-15m</button>
@@ -799,7 +895,7 @@
           </div>
           <div class="sleep-box">
             <div style="font-size:12px; font-weight:800;" id="sleepLabel">🌙 就寝</div>
-            <div class="sleep-time" id="sleepTimeVal">--:--</div>
+            <div class="sleep-time tap-edit" id="sleepTimeVal" onclick="openTimePicker('sleep')">--:--</div>
             <button class="action-btn" id="sleepBtn" onclick="stampSleep()">寝る！</button>
             <div class="adjust-row">
               <button class="tiny-btn" onclick="adjustTime('sleep', -15)">-15m</button>
@@ -813,12 +909,12 @@
       <section class="section" id="bodySection">
         <div class="section-head">
           <div class="section-title">⚖️ 体重＆食事チェック</div>
-          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">タップで切替</span>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">数字タップで入力</span>
         </div>
         <div class="weight-row" id="weightRow">
           <button class="step-btn" onclick="changeWeight(-0.1)">-0.1</button>
           <div>
-            <div class="weight-val"><span id="weightVal">60.0</span><span style="font-size:12px;">kg</span></div>
+            <div class="weight-val tap-edit" onclick="openWeightPad()"><span id="weightVal">60.0</span><span style="font-size:12px;">kg</span></div>
           </div>
           <button class="step-btn" onclick="changeWeight(0.1)">+0.1</button>
           <button class="mini-btn" onclick="confirmWeight()" id="weightSaveBtn">記録</button>
@@ -1025,6 +1121,37 @@
       </div>
       <div class="cat-tabs" id="catTabs"></div>
       <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </div>
+
+  <!-- 時刻ピッカー -->
+  <div class="modal-backdrop" id="timePickerModal" onclick="backdropClose(event, 'timePickerModal')">
+    <div class="modal-card" id="timePickerContent"></div>
+  </div>
+
+  <!-- 体重テンキー -->
+  <div class="modal-backdrop" id="weightPadModal" onclick="backdropClose(event, 'weightPadModal')">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">⚖️ 体重を入力</div>
+        <button class="mini-btn" onclick="closeModal('weightPadModal')">閉じる</button>
+      </div>
+      <div class="pad-display"><span id="weightPadDisplay">60.0</span><span style="font-size:16px;"> kg</span></div>
+      <div class="picker-label" style="text-align:center;">数字だけでOK（例：7 → 5 → 3 で 75.3kg）</div>
+      <div class="pad-grid">
+        <button class="pad-key" onclick="padKey('1')">1</button>
+        <button class="pad-key" onclick="padKey('2')">2</button>
+        <button class="pad-key" onclick="padKey('3')">3</button>
+        <button class="pad-key" onclick="padKey('4')">4</button>
+        <button class="pad-key" onclick="padKey('5')">5</button>
+        <button class="pad-key" onclick="padKey('6')">6</button>
+        <button class="pad-key" onclick="padKey('7')">7</button>
+        <button class="pad-key" onclick="padKey('8')">8</button>
+        <button class="pad-key" onclick="padKey('9')">9</button>
+        <button class="pad-key" onclick="padKey('del')">⌫</button>
+        <button class="pad-key" onclick="padKey('0')">0</button>
+        <button class="pad-key pad-ok" id="weightPadOk" onclick="commitWeightPad()">記録</button>
+      </div>
     </div>
   </div>
 
@@ -1346,27 +1473,143 @@
       }
       const prevDate = prevDateStr(dateStr);
       const prev = state.logs[prevDate];
-      if (prev && prev.sleepMin !== null && prev.sleepMin !== undefined && prev.sleepMin >= 1440) {
-        return { date: prevDate, value: prev.sleepMin, prevNight: true };
+      const prevSleep = prev && prev.sleepMin !== null && prev.sleepMin !== undefined ? prev.sleepMin : null;
+      if (prevSleep !== null && prevSleep >= 1440) {
+        return { date: prevDate, value: prevSleep, prevNight: true };
+      }
+      // 今日の午前中は「昨夜の就寝」を記録する時間帯（「寝る！」の打刻と同じ扱い）
+      if (dateStr === todayStr(0) && nowMinutes() < SLEEP_DAY_START) {
+        return { date: prevDate, value: prevSleep, prevNight: true };
       }
       return { date: dateStr, value: null, prevNight: false };
+    }
+
+    // ---------- 時刻ピッカー（時 → 分の2タップ） ----------
+    let timePicker = null;
+
+    function openTimePicker(kind) {
+      if (blockIfFuture()) return;
+      const dayLog = getDayLog(state.currentDate);
+      const view = kind === 'sleep'
+        ? sleepViewFor(state.currentDate)
+        : { date: state.currentDate, value: dayLog.wakeMin, prevNight: false };
+      const v = view.value;
+      const has = v !== null && v !== undefined;
+      timePicker = {
+        kind,
+        date: view.date,
+        prevNight: view.prevNight,
+        hour: has ? Math.floor((v % 1440) / 60) : null,
+        minute: has ? v % 60 : null
+      };
+      renderTimePicker();
+      document.getElementById('timePickerModal').classList.add('show');
+    }
+
+    function renderTimePicker() {
+      const p = timePicker;
+      const box = document.getElementById('timePickerContent');
+      // 起床は4時、就寝は18時から並べる（よく使う時間帯を先頭に）
+      const start = p.kind === 'wake' ? 4 : 18;
+      const hours = Array.from({ length: 24 }, (_, i) => (start + i) % 24);
+      const minutes = Array.from({ length: 12 }, (_, i) => i * 5);
+      const title = p.kind === 'wake'
+        ? `☀️ 起床時刻（${p.date.slice(5)}）`
+        : `🌙 就寝時刻（${p.date.slice(5)} の夜${p.prevNight ? '・前夜' : ''}）`;
+      const pad = (n) => String(n).padStart(2, '0');
+      box.innerHTML = `
+        <div class="section-head">
+          <div class="section-title">${title}</div>
+          <button class="mini-btn" onclick="closeModal('timePickerModal')">閉じる</button>
+        </div>
+        <div class="picker-label">① 時をえらぶ</div>
+        <div class="time-grid">
+          ${hours.map((h) => `<button class="time-chip ${p.hour === h ? 'active' : ''}" onclick="pickHour(${h})">${h}時</button>`).join('')}
+        </div>
+        <div class="picker-label">② 分をえらぶと記録</div>
+        <div class="time-grid">
+          ${minutes.map((m) => `<button class="time-chip ${p.hour !== null && p.minute === m ? 'active' : ''}" ${p.hour === null ? 'disabled' : ''} onclick="pickMinute(${m})">${pad(m)}分</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function pickHour(h) {
+      timePicker.hour = h;
+      playTone(640, 0.04);
+      renderTimePicker();
+    }
+
+    function pickMinute(m) {
+      const p = timePicker;
+      if (p.hour === null) return;
+      let value = p.hour * 60 + m;
+      const log = getDayLog(p.date);
+      if (p.kind === 'wake') {
+        log.wakeMin = value;
+        log.earlyWake = log.wakeMin <= state.targetWakeMin;
+      } else {
+        // 0〜11時の就寝はその夜の日付またぎ（翌日の未明）として保存
+        if (p.hour < 12) value += 1440;
+        log.sleepMin = value;
+      }
+      closeModal('timePickerModal');
+      playTone(p.kind === 'wake' ? 780 : 520, 0.1);
+      showToast(p.kind === 'wake'
+        ? `起床 ${formatMin(value)} を記録`
+        : `${p.date.slice(5)} の夜 就寝 ${formatMin(value)} を記録`);
+      saveState();
+      renderAll();
+    }
+
+    // ---------- 体重テンキー（数字を打つと小数点は自動） ----------
+    let weightDraft = '';
+
+    function openWeightPad() {
+      weightDraft = '';
+      renderWeightPad();
+      document.getElementById('weightPadModal').classList.add('show');
+    }
+
+    function renderWeightPad() {
+      const log = getDayLog(state.currentDate);
+      const shown = weightDraft ? (Number(weightDraft) / 10).toFixed(1) : Number(log.weight || 60).toFixed(1);
+      const el = document.getElementById('weightPadDisplay');
+      el.textContent = shown;
+      el.classList.toggle('placeholder', !weightDraft);
+    }
+
+    function padKey(k) {
+      if (k === 'del') weightDraft = weightDraft.slice(0, -1);
+      else if (weightDraft.length < 4 && !(weightDraft === '' && k === '0')) weightDraft += k;
+      playTone(600, 0.03);
+      renderWeightPad();
+    }
+
+    function commitWeightPad() {
+      const log = getDayLog(state.currentDate);
+      const value = weightDraft ? Number(weightDraft) / 10 : Number(log.weight || 60);
+      if (value < 15 || value > 200) {
+        showToast('15〜200kgで入力してください');
+        return;
+      }
+      log.weight = Number(value.toFixed(1));
+      closeModal('weightPadModal');
+      if (log.weightSaved) {
+        playTone(820, 0.09);
+        showToast(`体重 ${log.weight.toFixed(1)}kg に更新`);
+        saveState();
+        renderAll();
+      } else {
+        confirmWeight();
+      }
     }
 
     function stampWake() {
       if (blockIfFuture()) return;
       const log = getDayLog(state.currentDate);
       if (!isViewingToday()) {
-        // 過去の日付では現在時刻を使わない。未記録なら既定時刻で記録し、±15mで調整してもらう
-        if (log.wakeMin !== null && log.wakeMin !== undefined) {
-          showToast('時刻は±15mで調整できます');
-          return;
-        }
-        log.wakeMin = 420;
-        log.earlyWake = log.wakeMin <= state.targetWakeMin;
-        playTone(780, 0.1);
-        showToast('07:00で記録（±15mで調整）');
-        saveState();
-        renderAll();
+        // 過去の日付では現在時刻を使わず、時刻ピッカーで選んでもらう
+        openTimePicker('wake');
         return;
       }
       log.wakeMin = nowMinutes();
@@ -1380,16 +1623,7 @@
     function stampSleep() {
       if (blockIfFuture()) return;
       if (!isViewingToday()) {
-        const log = getDayLog(state.currentDate);
-        if (log.sleepMin !== null && log.sleepMin !== undefined) {
-          showToast('時刻は±15mで調整できます');
-          return;
-        }
-        log.sleepMin = 1380;
-        playTone(520, 0.1);
-        showToast('23:00で記録（±15mで調整）');
-        saveState();
-        renderAll();
+        openTimePicker('sleep');
         return;
       }
       const now = nowMinutes();
@@ -2010,7 +2244,8 @@
           <div style="background:var(--bg-card-2); padding:12px; border-radius:14px; font-size:13px; line-height:1.7; margin-bottom:14px;">
             1. ☀️ 起きたら「起きた！」をタップ<br>
             2. ⚔️ やったミッションをタップしてXP獲得<br>
-            3. ⚖️ 体重・食事・体調・🌙就寝をタップ
+            3. ⚖️ 体重・食事・体調・🌙就寝をタップ<br>
+            ※ 時刻や体重は数字をタップすると直接えらべます
           </div>
           <button class="action-btn" onclick="finishTutorial()">さっそくはじめる！🚀</button>
         `;
