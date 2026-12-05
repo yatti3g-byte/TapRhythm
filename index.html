@@ -539,6 +539,7 @@
     .heat-1 { background: color-mix(in srgb, var(--accent) 25%, var(--bg-card)); }
     .heat-2 { background: color-mix(in srgb, var(--accent) 52%, var(--bg-card)); color: #fff; }
     .heat-3 { background: var(--accent); color: #fff; }
+    .heat-shield { border: 1px dashed var(--accent); font-size: 11px; }
 
     .kpi-grid {
       display: grid;
@@ -1018,6 +1019,7 @@
           <div class="section-title">🟩 30日 達成ヒートマップ</div>
         </div>
         <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div style="font-size:11px; color:var(--text-sub); font-weight:700; margin-top:8px;">🛡 ＝ シールドで連続記録を守った日</div>
       </section>
 
       <section class="section" id="weightChartSection">
@@ -1178,7 +1180,7 @@
   </div>
 
   <!-- チュートリアルモーダル -->
-  <div class="modal-backdrop" id="tutorialModal">
+  <div class="modal-backdrop" id="tutorialModal" onclick="if (event.target.id === 'tutorialModal') closeTutorial()">
     <div class="modal-card" id="tutorialContent"></div>
   </div>
 
@@ -1434,21 +1436,47 @@
       return { lv, rank, currentLvXp, xpPerLv };
     }
 
-    function computeStreak() {
-      let streak = 0;
-      for (let i = 0; i < 60; i++) {
-        const d = todayStr(-i);
-        const log = state.logs[d];
-        if (!log) break;
-        const doneCount = (log.completedQuests || []).length;
-        const rate = doneCount / questTotalOf(log);
-        if (rate >= 0.5 || log.wakeMin !== null || log.weightSaved) {
-          streak++;
-        } else if (i > 0) {
-          break;
+    // ストリークに数える日：クエスト50%以上・起床打刻・体重記録のどれか
+    function isStreakDay(log) {
+      if (!log) return false;
+      const rate = (log.completedQuests || []).length / questTotalOf(log);
+      return rate >= 0.5 || (log.wakeMin !== null && log.wakeMin !== undefined) || !!log.weightSaved;
+    }
+
+    const SHIELD_MAX = 3;
+
+    function nextDateStr(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + 1);
+      return formatLocalDate(d);
+    }
+
+    // 記録を最初から順にたどってストリークとシールドを求める
+    // ・7日連続ごとにシールド1つ（最大3つ）
+    // ・記録を休んだ日（今日を除く）はシールドを1つ使ってストリークを維持。なければリセット
+    function computeStreakInfo() {
+      const today = todayStr(0);
+      const info = { streak: 0, shields: 0, protectedDays: [] };
+      const first = Object.keys(state.logs).filter((d) => d <= today && isStreakDay(state.logs[d])).sort()[0];
+      if (!first) return info;
+      for (let d = first; d <= today; d = nextDateStr(d)) {
+        if (isStreakDay(state.logs[d])) {
+          info.streak++;
+          if (info.streak % 7 === 0) info.shields = Math.min(SHIELD_MAX, info.shields + 1);
+        } else if (d !== today) {
+          if (info.streak > 0 && info.shields > 0) {
+            info.shields--;
+            info.protectedDays.push(d);
+          } else {
+            info.streak = 0;
+          }
         }
       }
-      return streak;
+      return info;
+    }
+
+    function computeStreak() {
+      return computeStreakInfo().streak;
     }
 
     function formatMin(m) {
@@ -1946,7 +1974,7 @@
 
     function explainPill(kind) {
       if (kind === 'streak') showToast(`🔥 連続記録 ${computeStreak()}日`);
-      else showToast('🛡️ 7日連続ごとに1つ獲得');
+      else showToast('🛡️ 休んだ日を自動で守る（7日連続で1つ）');
     }
 
     function changeTargetWake(delta) {
@@ -2080,8 +2108,9 @@
       const unit = THEMES[state.theme]?.unit || 'XP';
       document.getElementById('lvLabel').textContent = `LV.${info.lv}`;
       document.getElementById('rankTitle').textContent = info.rank;
-      document.getElementById('streakCount').textContent = computeStreak();
-      document.getElementById('shieldCount').textContent = Math.floor(computeStreak() / 7);
+      const streakInfo = computeStreakInfo();
+      document.getElementById('streakCount').textContent = streakInfo.streak;
+      document.getElementById('shieldCount').textContent = streakInfo.shields;
       document.getElementById('xpUnitLabel').textContent = `${unit} PROGRESS`;
       document.getElementById('xpText').textContent = `${info.currentLvXp} / ${info.xpPerLv} ${unit}`;
       document.getElementById('xpBar').style.width = `${Math.min(100, (info.currentLvXp / info.xpPerLv) * 100)}%`;
@@ -2100,7 +2129,8 @@
       document.getElementById('sleepTimeVal').textContent = formatMin(sleepView.value);
       document.getElementById('sleepLabel').textContent = sleepView.prevNight ? '🌙 就寝（前夜）' : '🌙 就寝';
       document.getElementById('wakeBtn').classList.toggle('done', log.wakeMin !== null);
-      document.getElementById('sleepBtn').classList.toggle('done', log.sleepMin !== null);
+      // 表示中の就寝記録（前夜分を含む）と同じ参照先で完了判定する
+      document.getElementById('sleepBtn').classList.toggle('done', sleepView.value !== null && sleepView.value !== undefined);
       document.getElementById('sleepGrid').classList.toggle('locked', isViewingFuture());
 
       const sleepDur = sleepDurationFor(state.currentDate);
@@ -2161,6 +2191,7 @@
       document.getElementById('kpiTotalDone').textContent = `${totalDone} 回`;
 
       const heatEl = document.getElementById('heatmapGrid');
+      const protectedDays = computeStreakInfo().protectedDays;
       const cells = [];
       for (let i = 29; i >= 0; i--) {
         const d = todayStr(-i);
@@ -2171,7 +2202,11 @@
         if (ratio >= 0.8) cls = 'heat-3';
         else if (ratio >= 0.4) cls = 'heat-2';
         else if (cnt > 0) cls = 'heat-1';
-        cells.push(`<div class="heat-cell ${cls}" title="${d}">${d.slice(8)}</div>`);
+        if (protectedDays.includes(d)) {
+          cells.push(`<div class="heat-cell heat-shield" title="${d} シールドで保護">🛡</div>`);
+        } else {
+          cells.push(`<div class="heat-cell ${cls}" title="${d}">${d.slice(8)}</div>`);
+        }
       }
       heatEl.innerHTML = cells.join('');
       renderDogStatus();
@@ -2241,8 +2276,9 @@
 
     function renderTutorial() {
       const box = document.getElementById('tutorialContent');
+      const closeRow = `<div style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button class="mini-btn" onclick="closeTutorial()">閉じる</button></div>`;
       if (state.tutStep === 1) {
-        box.innerHTML = `
+        box.innerHTML = closeRow + `
           <div style="font-family:var(--font-display); font-size:20px; font-weight:800; margin-bottom:4px;">Tap<span style="color:var(--accent);">Rhythm</span> へようこそ</div>
           <div style="font-size:12px; color:var(--text-sub); font-weight:700; margin-bottom:12px;">タップだけで、家族の生活リズムを整えよう</div>
           <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 1 / 3</div>
@@ -2261,7 +2297,7 @@
         const sampleIds = state.tutDraftTheme === 'dreamy'
           ? ['k_brush_am', 'k_homework', 'k_prep', 'k_help', 'k_sleep9']
           : ['c_sun', 'c_veggie', 'c_workout', 'c_noscreen', 'c_walk'];
-        box.innerHTML = `
+        box.innerHTML = closeRow + `
           <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 2 / 3</div>
           <h3 style="margin:6px 0 10px; font-size:17px;">まいにちのミッション</h3>
           <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
@@ -2281,7 +2317,7 @@
           </div>
         `;
       } else {
-        box.innerHTML = `
+        box.innerHTML = closeRow + `
           <div style="font-size:12px; color:var(--accent); font-weight:800;">STEP 3 / 3</div>
           <h3 style="margin:6px 0 10px; font-size:17px;">1日のつかいかた（文字入力なし）</h3>
           <div style="background:var(--bg-card-2); padding:12px; border-radius:14px; font-size:13px; line-height:1.7; margin-bottom:14px;">
@@ -2295,10 +2331,17 @@
       }
     }
 
+    // テーマは見た目だけプレビューし、保存は完了時に行う
     function tutPickTheme(k) {
       state.tutDraftTheme = k;
-      applyTheme(k);
+      document.body.setAttribute('data-theme', k);
       renderTutorial();
+    }
+
+    // 途中で閉じたときは何も保存せず、表示を今の設定に戻す
+    function closeTutorial() {
+      closeModal('tutorialModal');
+      document.body.setAttribute('data-theme', state.theme);
     }
 
     function tutToggleQuest(id) {
