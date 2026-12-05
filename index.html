@@ -853,6 +853,107 @@
       font-size: 16px;
     }
 
+    .challenge-start-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .challenge-start-grid .catalog-item:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .challenge-row {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .challenge-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .challenge-dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin: 8px 0;
+    }
+
+    .challenge-dot {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .challenge-dot.done {
+      background: color-mix(in srgb, var(--accent-3) 30%, var(--bg-card));
+      border-color: var(--accent-3);
+      color: var(--text-main);
+    }
+
+    .challenge-dot.today {
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+    }
+
+    .challenge-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .challenge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 16px 8px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .card-image {
+      display: block;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 4px;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    .link-box {
+      background: var(--bg-card-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      word-break: break-all;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     .xp-toast {
       position: fixed;
       top: 76px;
@@ -917,6 +1018,8 @@
         <div class="date-label" id="currentDateLabel">今日</div>
         <button class="date-btn" onclick="shiftDate(1)">›</button>
       </div>
+
+      <div id="challengeBanner"></div>
 
       <section class="section">
         <div class="section-head">
@@ -1053,6 +1156,34 @@
             <div class="kpi-num" id="kpiTotalDone">0 回</div>
           </div>
         </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">🤝 友だちチャレンジ</div>
+        </div>
+        <div id="challengeList"></div>
+        <div class="picker-label">7日間のチャレンジを始めて、友だちを誘おう</div>
+        <div class="challenge-start-grid" id="challengeStartGrid"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">📸 シェアカード</div>
+        </div>
+        <div class="challenge-start-grid">
+          <button class="catalog-item" id="dogCardBtn" onclick="openCard('dog')">
+            <div style="font-size:18px;">🐾</div>
+            <div style="font-size:12px; font-weight:800; margin-top:4px;">わんちゃん週間レポート</div>
+            <div style="font-size:10px; color:var(--text-sub); margin-top:2px;" id="dogCardNote">直近7日のお世話</div>
+          </button>
+          <button class="catalog-item" onclick="openCard('streak')">
+            <div style="font-size:18px;">🔥</div>
+            <div style="font-size:12px; font-weight:800; margin-top:4px;">ストリーク記念カード</div>
+            <div style="font-size:10px; color:var(--text-sub); margin-top:2px;">連続記録とシールド</div>
+          </button>
+        </div>
+        <div style="font-size:11px; color:var(--text-sub); font-weight:700; margin-top:8px;">体重や体調はカードに載りません</div>
       </section>
 
       <section class="section">
@@ -1225,6 +1356,44 @@
     <div class="modal-card" id="tutorialContent"></div>
   </div>
 
+  <!-- シェアカード -->
+  <div class="modal-backdrop" id="cardModal" onclick="backdropClose(event, 'cardModal')">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">📸 シェアカード</div>
+        <button class="mini-btn" onclick="closeModal('cardModal')">閉じる</button>
+      </div>
+      <img id="cardImage" class="card-image" alt="シェアカード" />
+      <div class="picker-label" style="text-align:center;">保存できないときは、画像を長押しして保存してください</div>
+      <div style="display:flex; gap:8px;">
+        <button class="mini-btn" style="flex:1; padding:12px;" onclick="saveCard()">画像を保存</button>
+        <button class="action-btn" style="flex:2;" onclick="shareCard()">シェアする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 友だちを誘う -->
+  <div class="modal-backdrop" id="inviteModal" onclick="backdropClose(event, 'inviteModal')">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">🤝 友だちを誘う</div>
+        <button class="mini-btn" onclick="closeModal('inviteModal')">閉じる</button>
+      </div>
+      <div id="inviteTitle" style="font-size:15px; font-weight:800; margin-bottom:8px;"></div>
+      <div class="link-box" id="inviteLink"></div>
+      <div class="picker-label">リンクを開いた友だちは、同じ7日間のチャレンジに参加できます。記録はそれぞれの端末に保存され、送られません。</div>
+      <div style="display:flex; gap:8px;">
+        <button class="mini-btn" style="flex:1; padding:12px;" onclick="copyInvite()">リンクをコピー</button>
+        <button class="action-btn" style="flex:2;" onclick="shareInvite()">共有する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- チャレンジ参加 -->
+  <div class="modal-backdrop" id="joinModal" onclick="backdropClose(event, 'joinModal')">
+    <div class="modal-card" id="joinContent"></div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'taprhythm_v1';
     const LEGACY_STORAGE_KEYS = ['life_quest_family_v1'];
@@ -1285,6 +1454,7 @@
       theme: 'default',
       showWeight: true,
       showDog: false,
+      challenges: [],
       targetWakeMin: 420, // 07:00
       targetSleepMin: 1380, // 23:00（0時以降は 1440 以上で保持）
       sound: true,
@@ -1989,6 +2159,431 @@
       renderAll();
     }
 
+    // ---------- シェアカード（画像は端末の中で作成し、外部には送らない） ----------
+    const PUBLIC_URL = 'https://yatti3g-byte.github.io/TapRhythm/';
+    const STREAK_MILESTONES = [7, 30, 100, 365];
+    const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+    let cardBlob = null;
+    let cardText = '';
+
+    function addDays(dateStr, n) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + n);
+      return formatLocalDate(d);
+    }
+
+    function mdLabel(dateStr) {
+      return `${Number(dateStr.slice(5, 7))}/${Number(dateStr.slice(8, 10))}`;
+    }
+
+    function cardColors() {
+      const cs = getComputedStyle(document.body);
+      const v = (n) => cs.getPropertyValue(n).trim();
+      return {
+        bg: v('--bg-main'), card: v('--bg-card'), card2: v('--bg-card-2'),
+        text: v('--text-main'), sub: v('--text-sub'),
+        accent: v('--accent'), accent2: v('--accent-2'), good: v('--accent-3'),
+        body: v('--font-body') || 'sans-serif', display: v('--font-display') || 'sans-serif'
+      };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawPaw(ctx, cx, cy, s, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + s * 0.22, s * 0.4, s * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      [[-0.44, -0.2], [-0.16, -0.46], [0.16, -0.46], [0.44, -0.2]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.ellipse(cx + dx * s, cy + dy * s, s * 0.13, s * 0.17, dx * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function text(ctx, str, x, y, font, color, align = 'left') {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.fillText(str, x, y);
+    }
+
+    // 共通の台紙：背景・パネル・タイトル・フッター
+    function cardBase(title, sub) {
+      const c = cardColors();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+      roundRect(ctx, 60, 60, 960, 1230, 48);
+      ctx.fillStyle = c.card;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = c.accent;
+      ctx.stroke();
+      ctx.globalAlpha = 0.16;
+      drawPaw(ctx, 950, 150, 84, c.accent);
+      ctx.globalAlpha = 1;
+      text(ctx, title, 120, 200, `800 58px ${c.body}`, c.text);
+      text(ctx, sub, 120, 262, `700 34px ${c.body}`, c.sub);
+      text(ctx, 'Tap', 120, 1222, `800 46px ${c.display}`, c.text);
+      const tapW = ctx.measureText('Tap').width;
+      text(ctx, 'Rhythm', 120 + tapW, 1222, `800 46px ${c.display}`, c.accent);
+      text(ctx, '#TapRhythm', 960, 1222, `700 30px ${c.body}`, c.sub, 'right');
+      return { canvas, ctx, c };
+    }
+
+    function statBox(ctx, c, x, y, label, value) {
+      roundRect(ctx, x, y, 405, 190, 28);
+      ctx.fillStyle = c.card2;
+      ctx.fill();
+      text(ctx, label, x + 32, y + 62, `700 32px ${c.body}`, c.sub);
+      text(ctx, value, x + 32, y + 150, `800 70px ${c.display}`, c.text);
+    }
+
+    function dogWeekStats() {
+      const days = Array.from({ length: 7 }, (_, i) => todayStr(i - 6));
+      const stats = { days: [], walks: 0, food: 0, poopGood: 0, genki: {} };
+      days.forEach((d) => {
+        const dog = state.logs[d]?.dog || {};
+        const w = (dog.walkAm ? 1 : 0) + (dog.walkPm ? 1 : 0);
+        stats.days.push({ date: d, walks: w });
+        stats.walks += w;
+        if (dog.food === 1) stats.food++;
+        if (dog.poop === 1) stats.poopGood++;
+        if (dog.genki) stats.genki[dog.genki] = (stats.genki[dog.genki] || 0) + 1;
+      });
+      stats.topGenki = Object.entries(stats.genki).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      stats.med = dogMedicineDateInMonth(todayStr(0));
+      return stats;
+    }
+
+    function drawDogCard() {
+      const st = dogWeekStats();
+      const { canvas, ctx, c } = cardBase('今週のわんちゃんレポート', `${mdLabel(st.days[0].date)} 〜 ${mdLabel(st.days[6].date)}`);
+      st.days.forEach((d, i) => {
+        const x = 180 + i * 120;
+        ctx.globalAlpha = d.walks === 1 ? 0.45 : 1;
+        drawPaw(ctx, x, 400, 78, d.walks > 0 ? c.accent : c.card2);
+        ctx.globalAlpha = 1;
+        const wd = WEEKDAYS[new Date(d.date + 'T00:00:00').getDay()];
+        text(ctx, wd, x, 500, `800 30px ${c.body}`, c.text, 'center');
+        text(ctx, `${d.walks}回`, x, 540, `700 26px ${c.body}`, c.sub, 'center');
+      });
+      statBox(ctx, c, 120, 600, 'さんぽ', `${st.walks} / 14回`);
+      statBox(ctx, c, 555, 600, 'ごはん完食', `${st.food}日`);
+      statBox(ctx, c, 120, 820, 'うんち 良好', `${st.poopGood}日`);
+      statBox(ctx, c, 555, 820, '今月の予防薬', st.med ? '済' : '未');
+      const genkiLabel = { great: '元気', good: 'ふつう', calm: 'まったり', sick: '不調' }[st.topGenki];
+      text(ctx, genkiLabel ? `いちばん多かった元気度：${genkiLabel}` : '元気度：記録なし', 120, 1095, `700 36px ${c.body}`, c.text);
+      cardText = `今週のわんちゃんレポート🐾 さんぽ${st.walks}回・ごはん完食${st.food}日 #TapRhythm #わんちゃんさんぽ`;
+      return canvas;
+    }
+
+    function drawStreakCard() {
+      const info = computeStreakInfo();
+      const n = info.streak;
+      const { canvas, ctx, c } = cardBase('連続記録', mdLabel(todayStr(0)));
+      text(ctx, String(n), 540, 600, `800 260px ${c.display}`, c.accent, 'center');
+      text(ctx, '日連続', 540, 700, `800 64px ${c.body}`, c.text, 'center');
+      const next = STREAK_MILESTONES.find((m) => m > n);
+      const line = STREAK_MILESTONES.includes(n)
+        ? `${n}日 達成おめでとう！`
+        : (next ? `次の目標 ${next}日まで あと${next - n}日` : 'すごい！記録更新中');
+      text(ctx, line, 540, 790, `800 44px ${c.body}`, STREAK_MILESTONES.includes(n) ? c.accent2 : c.sub, 'center');
+      text(ctx, `シールドで守った日 ${info.protectedDays.length}日 ・ 所持 ${info.shields}`, 540, 850, `700 32px ${c.body}`, c.sub, 'center');
+      for (let i = 0; i < 30; i++) {
+        const d = todayStr(i - 29);
+        const x = 126 + (i % 10) * 84;
+        const y = 900 + Math.floor(i / 10) * 84;
+        roundRect(ctx, x, y, 72, 72, 16);
+        if (info.protectedDays.includes(d)) {
+          ctx.setLineDash([8, 6]);
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = isStreakDay(state.logs[d]) ? c.accent : c.card2;
+          ctx.fill();
+        }
+      }
+      cardText = `${n}日連続で記録中🔥 #TapRhythm`;
+      return canvas;
+    }
+
+    function drawChallengeCard(index) {
+      const ch = state.challenges[index];
+      const def = CHALLENGES[ch.type];
+      const pr = challengeProgress(ch);
+      const { canvas, ctx, c } = cardBase(`7日間「${def.name}」`, `${mdLabel(ch.start)} 〜 ${mdLabel(addDays(ch.start, 6))}`);
+      text(ctx, `${pr.done} / 7`, 540, 560, `800 200px ${c.display}`, c.accent, 'center');
+      text(ctx, '日 達成', 540, 650, `800 60px ${c.body}`, c.text, 'center');
+      pr.days.forEach((d, i) => {
+        const x = 180 + i * 120;
+        ctx.beginPath();
+        ctx.arc(x, 790, 46, 0, Math.PI * 2);
+        if (d.status === 'done') {
+          ctx.fillStyle = c.good;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(x - 20, 790);
+          ctx.lineTo(x - 5, 806);
+          ctx.lineTo(x + 22, 775);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = c.card2;
+          ctx.fill();
+        }
+        text(ctx, mdLabel(d.date), x, 880, `700 24px ${c.body}`, c.sub, 'center');
+      });
+      text(ctx, pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 990, `800 48px ${c.body}`, c.accent2, 'center');
+      text(ctx, 'いっしょにやろう → TapRhythm', 540, 1060, `700 32px ${c.body}`, c.sub, 'center');
+      cardText = `7日間「${def.name}」チャレンジ ${pr.done}/7日 達成！ #TapRhythm`;
+      return canvas;
+    }
+
+    async function openCard(kind, arg) {
+      if (kind === 'dog' && !state.showDog) {
+        showToast('わんちゃんケアをONにすると作れます');
+        return;
+      }
+      try { await document.fonts.ready; } catch (e) {}
+      const canvas = kind === 'dog' ? drawDogCard() : kind === 'streak' ? drawStreakCard() : drawChallengeCard(arg);
+      document.getElementById('cardImage').src = canvas.toDataURL('image/png');
+      cardBlob = null;
+      canvas.toBlob((b) => { cardBlob = b; }, 'image/png');
+      document.getElementById('cardModal').classList.add('show');
+    }
+
+    async function shareCard() {
+      try {
+        if (cardBlob && navigator.canShare) {
+          const file = new File([cardBlob], 'taprhythm.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], text: cardText });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      saveCard();
+    }
+
+    function saveCard() {
+      try {
+        const a = document.createElement('a');
+        a.href = document.getElementById('cardImage').src;
+        a.download = 'taprhythm.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (e) {}
+      showToast('保存できないときは画像を長押し');
+    }
+
+    // ---------- 友だちチャレンジ（URLで誘う・サーバーなし） ----------
+    const CHALLENGES = {
+      walk7: { name: '朝夕さんぽ', icon: '🐾', dog: true, ok: (l) => !!(l && l.dog && l.dog.walkAm && l.dog.walkPm) },
+      early7: { name: '早起き', icon: '☀️', ok: (l) => !!l && l.earlyWake === true },
+      sleep7: { name: '早寝', icon: '🌙', ok: (l) => !!l && l.sleepOnTime === true },
+      quest7: { name: 'クエスト全クリア', icon: '⚔️', ok: (l) => !!l && (l.completedQuests || []).length > 0 && (l.completedQuests || []).length >= questTotalOf(l) }
+    };
+    let pendingJoin = null;
+    let inviteIndex = null;
+
+    function challengeProgress(ch) {
+      const today = todayStr(0);
+      const def = CHALLENGES[ch.type];
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = addDays(ch.start, i);
+        let status = 'future';
+        if (d <= today) status = def.ok(state.logs[d]) ? 'done' : (d === today ? 'today' : 'miss');
+        return { date: d, status };
+      });
+      return { days, done: days.filter((d) => d.status === 'done').length, ended: addDays(ch.start, 6) < today };
+    }
+
+    function challengeLink(ch) {
+      return `${PUBLIC_URL}#challenge-${ch.type}-${ch.start.replace(/-/g, '')}`;
+    }
+
+    function startChallenge(type) {
+      const def = CHALLENGES[type];
+      if (!def) return;
+      if (def.dog && !state.showDog) {
+        showToast('わんちゃんケアをONにすると選べます');
+        return;
+      }
+      const active = state.challenges.findIndex((c) => c.type === type && !challengeProgress(c).ended);
+      if (active >= 0) {
+        showToast('このチャレンジは参加中です');
+        openInvite(active);
+        return;
+      }
+      state.challenges.push({ type, start: todayStr(0), source: 'created' });
+      playTone(880, 0.1);
+      saveState();
+      renderAll();
+      openInvite(state.challenges.length - 1);
+    }
+
+    function openInvite(index) {
+      const ch = state.challenges[index];
+      inviteIndex = index;
+      const def = CHALLENGES[ch.type];
+      document.getElementById('inviteTitle').textContent = `${def.icon} 7日間「${def.name}」（${mdLabel(ch.start)}〜${mdLabel(addDays(ch.start, 6))}）`;
+      document.getElementById('inviteLink').textContent = challengeLink(ch);
+      document.getElementById('inviteModal').classList.add('show');
+    }
+
+    function inviteMessage() {
+      const ch = state.challenges[inviteIndex];
+      return `TapRhythmで7日間「${CHALLENGES[ch.type].name}」チャレンジ、いっしょにやろう！`;
+    }
+
+    async function shareInvite() {
+      const url = challengeLink(state.challenges[inviteIndex]);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'TapRhythm', text: inviteMessage(), url });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      copyInvite();
+    }
+
+    function copyInvite() {
+      const msg = `${inviteMessage()} ${challengeLink(state.challenges[inviteIndex])}`;
+      try {
+        navigator.clipboard.writeText(msg)
+          .then(() => showToast('リンクをコピーしました'))
+          .catch(() => showToast('リンクを長押ししてコピー'));
+      } catch (e) {
+        showToast('リンクを長押ししてコピー');
+      }
+    }
+
+    function parseChallengeHash() {
+      const m = /^#challenge-([a-z0-9]+)-(\d{8})$/.exec(location.hash || '');
+      if (!m || !CHALLENGES[m[1]]) return null;
+      const start = `${m[2].slice(0, 4)}-${m[2].slice(4, 6)}-${m[2].slice(6, 8)}`;
+      const d = new Date(start + 'T00:00:00');
+      if (isNaN(d) || formatLocalDate(d) !== start) return null;
+      return { type: m[1], start };
+    }
+
+    function clearHash() {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+
+    function handleChallengeLink() {
+      const ch = parseChallengeHash();
+      if (!ch) return;
+      clearHash();
+      if (state.challenges.some((c) => c.type === ch.type && c.start === ch.start)) {
+        showToast('このチャレンジは参加中です');
+        return;
+      }
+      pendingJoin = ch;
+      const def = CHALLENGES[ch.type];
+      const ended = addDays(ch.start, 6) < todayStr(0);
+      const dogNote = def.dog && !state.showDog ? '<div class="picker-label">参加すると「わんちゃんケア」の記録欄がONになります。</div>' : '';
+      document.getElementById('joinContent').innerHTML = `
+        <div class="section-head">
+          <div class="section-title">🤝 チャレンジのお誘い</div>
+          <button class="mini-btn" onclick="closeModal('joinModal')">あとで</button>
+        </div>
+        <div style="font-size:16px; font-weight:800; margin-bottom:6px;">${def.icon} 7日間「${def.name}」</div>
+        <div style="font-size:13px; color:var(--text-sub); font-weight:700;">${mdLabel(ch.start)} 〜 ${mdLabel(addDays(ch.start, 6))}${ended ? '（終了しています）' : ''}</div>
+        ${dogNote}
+        <div style="margin-top:14px;">
+          ${ended
+            ? `<button class="action-btn" onclick="joinChallenge(true)">今日から同じチャレンジを始める</button>`
+            : `<button class="action-btn" id="joinBtn" onclick="joinChallenge(false)">参加する</button>`}
+        </div>
+      `;
+      document.getElementById('joinModal').classList.add('show');
+    }
+
+    function joinChallenge(fromToday) {
+      if (!pendingJoin) return;
+      const def = CHALLENGES[pendingJoin.type];
+      const start = fromToday ? todayStr(0) : pendingJoin.start;
+      if (!state.challenges.some((c) => c.type === pendingJoin.type && c.start === start)) {
+        state.challenges.push({ type: pendingJoin.type, start, source: 'invited' });
+      }
+      if (def.dog) state.showDog = true;
+      pendingJoin = null;
+      closeModal('joinModal');
+      playTone(900, 0.12);
+      showToast(`「${def.name}」チャレンジに参加！`);
+      saveState();
+      renderAll();
+    }
+
+    function renderChallengeBanner() {
+      const el = document.getElementById('challengeBanner');
+      const active = state.challenges.filter((c) => CHALLENGES[c.type] && !challengeProgress(c).ended && c.start <= todayStr(0));
+      el.innerHTML = active.map((ch) => {
+        const def = CHALLENGES[ch.type];
+        const pr = challengeProgress(ch);
+        const todayDone = pr.days.find((d) => d.date === todayStr(0))?.status === 'done';
+        return `<div class="challenge-banner" onclick="switchTab('status')">
+          <span>🤝 ${def.icon} ${def.name}チャレンジ ${pr.done}/7</span>
+          <span style="font-size:12px; color:${todayDone ? 'var(--accent-3)' : 'var(--text-sub)'};">${todayDone ? '今日 達成✓' : '今日 まだ'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderChallengeSection() {
+      const list = document.getElementById('challengeList');
+      const recent = state.challenges
+        .map((c, i) => ({ c, i }))
+        .filter(({ c }) => CHALLENGES[c.type])
+        .slice(-3)
+        .reverse();
+      list.innerHTML = recent.length ? recent.map(({ c, i }) => {
+        const def = CHALLENGES[c.type];
+        const pr = challengeProgress(c);
+        return `<div class="challenge-row">
+          <div class="challenge-row-head">
+            <span>${def.icon} ${def.name}（${mdLabel(c.start)}〜）</span>
+            <span style="color:var(--accent);">${pr.done}/7日${pr.ended ? ' 完了' : ''}</span>
+          </div>
+          <div class="challenge-dots">${pr.days.map((d) => `<div class="challenge-dot ${d.status}">${d.status === 'done' ? '✓' : mdLabel(d.date).split('/')[1]}</div>`).join('')}</div>
+          <div class="challenge-actions">
+            ${pr.ended ? '' : `<button class="tiny-btn adj-btn" onclick="openInvite(${i})">誘う</button>`}
+            <button class="tiny-btn adj-btn" onclick="openCard('challenge', ${i})">結果カード</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="picker-label" style="margin-top:0;">参加中のチャレンジはありません</div>';
+      document.getElementById('challengeStartGrid').innerHTML = Object.entries(CHALLENGES).map(([type, def]) => `
+        <button class="catalog-item" onclick="startChallenge('${type}')" ${def.dog && !state.showDog ? 'disabled' : ''}>
+          <div style="font-size:18px;">${def.icon}</div>
+          <div style="font-size:12px; font-weight:800; margin-top:4px;">7日間 ${def.name}</div>
+          ${def.dog && !state.showDog ? '<div style="font-size:10px; color:var(--text-sub); margin-top:2px;">わんちゃんケアON時</div>' : ''}
+        </button>
+      `).join('');
+      document.getElementById('dogCardBtn').disabled = !state.showDog;
+      document.getElementById('dogCardNote').textContent = state.showDog ? '直近7日のお世話' : 'わんちゃんケアON時';
+    }
+
     function toggleWeightVisibility() {
       state.showWeight = !state.showWeight;
       saveState();
@@ -2224,6 +2819,7 @@
       });
 
       renderDogSection(log);
+      renderChallengeBanner();
     }
 
     function renderStatusTab() {
@@ -2256,6 +2852,7 @@
       }
       heatEl.innerHTML = cells.join('');
       renderDogStatus();
+      renderChallengeSection();
 
       document.getElementById('weightChartSection').style.display = state.showWeight ? 'block' : 'none';
       if (state.showWeight && typeof Chart !== 'undefined') {
@@ -2434,6 +3031,8 @@
     if (!state.tutorialDone) {
       openTutorialModal();
     }
+    handleChallengeLink();
+    window.addEventListener('hashchange', handleChallengeLink);
   </script>
 </body>
 </html>
