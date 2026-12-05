@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TapRhythm</title>
   <meta name="description" content="TapRhythm — タップだけで続ける、家族の生活リズム＆習慣クエスト" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -80,6 +80,10 @@
       --radius: 18px;
       --font-display: 'M PLUS Rounded 1c', sans-serif;
       --font-body: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    button {
+      touch-action: manipulation;
     }
 
     * {
@@ -351,6 +355,14 @@
       cursor: pointer;
     }
 
+    /* 時刻調整ボタン：タップ領域 44px 以上 */
+    .adj-btn {
+      min-width: 52px;
+      min-height: 44px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
     .sleep-summary {
       margin-top: 8px;
       font-size: 12px;
@@ -428,6 +440,30 @@
     .meal-btn.heavy {
       background: rgba(244, 63, 94, 0.18);
       border-color: var(--danger);
+    }
+
+    .quest-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: -2px 0 10px;
+    }
+
+    .quest-progress {
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .quest-progress.all-done {
+      color: var(--accent-3);
+      border-color: var(--accent-3);
     }
 
     .quest-list {
@@ -752,6 +788,7 @@
       font-size: 13px;
       font-weight: 800;
       padding: 10px 0;
+      min-height: 44px;
       border-radius: 10px;
       cursor: pointer;
     }
@@ -892,8 +929,8 @@
             <div class="sleep-time tap-edit" id="wakeTimeVal" onclick="openTimePicker('wake')">--:--</div>
             <button class="action-btn" id="wakeBtn" onclick="stampWake()">起きた！</button>
             <div class="adjust-row">
-              <button class="tiny-btn" onclick="adjustTime('wake', -15)">-15m</button>
-              <button class="tiny-btn" onclick="adjustTime('wake', 15)">+15m</button>
+              <button class="tiny-btn adj-btn" onclick="adjustTime('wake', -15)">-15m</button>
+              <button class="tiny-btn adj-btn" onclick="adjustTime('wake', 15)">+15m</button>
             </div>
           </div>
           <div class="sleep-box">
@@ -901,8 +938,8 @@
             <div class="sleep-time tap-edit" id="sleepTimeVal" onclick="openTimePicker('sleep')">--:--</div>
             <button class="action-btn" id="sleepBtn" onclick="stampSleep()">寝る！</button>
             <div class="adjust-row">
-              <button class="tiny-btn" onclick="adjustTime('sleep', -15)">-15m</button>
-              <button class="tiny-btn" onclick="adjustTime('sleep', 15)">+15m</button>
+              <button class="tiny-btn adj-btn" onclick="adjustTime('sleep', -15)">-15m</button>
+              <button class="tiny-btn adj-btn" onclick="adjustTime('sleep', 15)">+15m</button>
             </div>
           </div>
         </div>
@@ -942,6 +979,10 @@
         <div class="section-head">
           <div class="section-title">⚔️ デイリークエスト</div>
           <button class="mini-btn" onclick="openCatalogModal()">＋ クエスト追加</button>
+        </div>
+        <div class="quest-progress-row">
+          <div class="xp-bar-bg" style="height:8px;"><div class="xp-bar-fill" id="questProgressBar"></div></div>
+          <span class="quest-progress" id="questProgress">0 / 0 達成</span>
         </div>
         <div class="quest-list" id="questList"></div>
       </section>
@@ -1087,17 +1128,17 @@
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span style="font-size:13px; font-weight:700;">目標起床時刻</span>
           <div>
-            <button class="tiny-btn" onclick="changeTargetWake(-30)">-30m</button>
+            <button class="tiny-btn adj-btn" onclick="changeTargetWake(-30)">-30m</button>
             <span id="settingsWakeVal" style="font-weight:800; margin:0 6px;">07:00</span>
-            <button class="tiny-btn" onclick="changeTargetWake(30)">+30m</button>
+            <button class="tiny-btn adj-btn" onclick="changeTargetWake(30)">+30m</button>
           </div>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
           <span style="font-size:13px; font-weight:700;">目標就寝時刻</span>
           <div>
-            <button class="tiny-btn" onclick="changeTargetSleep(-30)">-30m</button>
+            <button class="tiny-btn adj-btn" onclick="changeTargetSleep(-30)">-30m</button>
             <span id="settingsSleepVal" style="font-weight:800; margin:0 6px;">23:00</span>
-            <button class="tiny-btn" onclick="changeTargetSleep(30)">+30m</button>
+            <button class="tiny-btn adj-btn" onclick="changeTargetSleep(30)">+30m</button>
           </div>
         </div>
       </section>
@@ -2160,6 +2201,11 @@
 
       const unit = THEMES[state.theme]?.unit || 'XP';
       const qListEl = document.getElementById('questList');
+      const questDone = state.quests.filter((q) => (log.completedQuests || []).includes(q.id)).length;
+      const progEl = document.getElementById('questProgress');
+      progEl.textContent = `${questDone} / ${state.quests.length} 達成`;
+      progEl.classList.toggle('all-done', state.quests.length > 0 && questDone === state.quests.length);
+      document.getElementById('questProgressBar').style.width = `${state.quests.length ? (questDone / state.quests.length) * 100 : 0}%`;
       qListEl.innerHTML = state.quests.map((q) => {
         const done = (log.completedQuests || []).includes(q.id);
         return `
