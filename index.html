@@ -2318,7 +2318,7 @@
       let match;
       while ((match = urlPattern.exec(value)) !== null) {
         const rawUrl = match[0];
-        const cleanUrl = rawUrl.replace(/[.,!?;:)\\]}]+$/u, '');
+        const cleanUrl = rawUrl.replace(/[.,!?;:)\]}]+$/u, '');
         const trailing = rawUrl.slice(cleanUrl.length);
         count += weightedXSegment(value.slice(lastIndex, match.index)) + 23 + weightedXSegment(trailing);
         lastIndex = match.index + rawUrl.length;
