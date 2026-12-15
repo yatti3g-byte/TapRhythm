@@ -1004,6 +1004,40 @@
       -webkit-user-select: text;
     }
 
+    .share-post-textarea {
+      display: block;
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font: 13px/1.7 var(--font-body);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .share-post-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .share-post-meta .over-limit {
+      color: var(--danger);
+    }
+
+    .share-post-actions button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .about-section p,
     .about-section li {
       font-size: 12px;
@@ -1451,6 +1485,7 @@
         <button class="mini-btn" style="flex:1; padding:12px;" onclick="saveCard()">画像を保存</button>
         <button class="action-btn" style="flex:2;" onclick="shareCard()">シェアする</button>
       </div>
+      <button class="mini-btn" style="width:100%; padding:12px; margin-top:8px;" onclick="openSharePostModal(cardText)">X投稿文を確認・作成</button>
     </div>
   </div>
 
@@ -1467,6 +1502,27 @@
       <div style="display:flex; gap:8px;">
         <button class="mini-btn" style="flex:1; padding:12px;" onclick="copyInvite()">リンクをコピー</button>
         <button class="action-btn" style="flex:2;" onclick="shareInvite()">共有する</button>
+      </div>
+      <button class="mini-btn" style="width:100%; padding:12px; margin-top:8px;" onclick="openInviteXPost()">X投稿文を確認・作成</button>
+    </div>
+  </div>
+
+  <!-- X投稿文のプレビュー -->
+  <div class="modal-backdrop" id="sharePostModal" onclick="backdropClose(event, 'sharePostModal')">
+    <div class="modal-card">
+      <div class="section-head">
+        <div class="section-title">𝕏 投稿文</div>
+        <button class="mini-btn" onclick="closeModal('sharePostModal')">閉じる</button>
+      </div>
+      <div class="picker-label">実績に合わせた文章です。投稿前に自由に編集できます。</div>
+      <textarea id="sharePostText" class="share-post-textarea" rows="6" oninput="updateSharePostCount()" aria-label="X投稿文"></textarea>
+      <div class="share-post-meta">
+        <span id="sharePostCount" aria-live="polite">0 / 280（X換算）</span>
+        <span id="sharePostHint">自動生成の文章に、体重・体調・就寝／起床時刻は含みません</span>
+      </div>
+      <div class="share-post-actions" style="display:flex; gap:8px;">
+        <button class="mini-btn" id="sharePostCopyBtn" style="flex:1; padding:12px;" onclick="copySharePost()">文章をコピー</button>
+        <button class="action-btn" id="sharePostXBtn" style="flex:1; padding:12px;" onclick="postShareToX()">Xで投稿</button>
       </div>
     </div>
   </div>
@@ -2248,6 +2304,148 @@
     let cardBlob = null;
     let cardText = '';
 
+    // Xの文字数換算。日本語・絵文字は2、URLはt.co換算の23文字として数える。
+    function weightedXSegment(value) {
+      let count = 0;
+      for (const char of value) count += char.codePointAt(0) <= 0x10ff ? 1 : 2;
+      return count;
+    }
+
+    function xPostLength(value) {
+      const urlPattern = /https?:\/\/[A-Za-z0-9\-._~:/?%#@!$&'()*+,;=\[\]]+/gu;
+      let count = 0;
+      let lastIndex = 0;
+      let match;
+      while ((match = urlPattern.exec(value)) !== null) {
+        const rawUrl = match[0];
+        const cleanUrl = rawUrl.replace(/[.,!?;:)\]}]+$/u, '');
+        const trailing = rawUrl.slice(cleanUrl.length);
+        count += weightedXSegment(value.slice(lastIndex, match.index)) + 23 + weightedXSegment(trailing);
+        lastIndex = match.index + rawUrl.length;
+      }
+      return count + weightedXSegment(value.slice(lastIndex));
+    }
+
+    function buildDogSharePost() {
+      const stats = dogWeekStats();
+      return [
+        `今週のわんこケア🐾 さんぽ${stats.walks}/14回・ごはん完食${stats.food}/7日！`,
+        'みんなの愛犬は、1日何回おさんぽする？🐶',
+        '愛犬との毎日をTapRhythmで記録👇',
+        PUBLIC_URL,
+        '#犬のいる暮らし #TapRhythm'
+      ].join('\n');
+    }
+
+    function buildStreakSharePost() {
+      const streak = computeStreakInfo().streak;
+      const next = STREAK_MILESTONES.find((milestone) => milestone > streak);
+      const goal = next ? `次は${next}日を目指します。` : '記録更新中！';
+      return [
+        `習慣記録が${streak}日連続！🔥 ${goal}`,
+        'あなたが続けている習慣は？',
+        'TapRhythmで一緒に記録しよう👇',
+        PUBLIC_URL,
+        '#習慣化 #TapRhythm'
+      ].join('\n');
+    }
+
+    function buildChallengeSharePost(challenge) {
+      const def = CHALLENGES[challenge.type];
+      const progress = challengeProgress(challenge);
+      const status = progress.done === 7 ? '達成' : (progress.ended ? '終了' : '挑戦中');
+      const question = def.dog
+        ? '愛犬との散歩、みんなは1日何回？🐶'
+        : '一緒に挑戦する人いる？';
+      const link = progress.ended ? PUBLIC_URL : challengeLink(challenge);
+      const tags = def.dog ? '#犬のいる暮らし #TapRhythm' : '#習慣化 #TapRhythm';
+      return [
+        `${def.icon} 7日間「${def.name}」チャレンジ${status}！ ${progress.done}/7日`,
+        question,
+        'TapRhythmで一緒に挑戦👇',
+        link,
+        tags
+      ].join('\n');
+    }
+
+    function buildSharePost(kind, arg) {
+      if (kind === 'dog') return buildDogSharePost();
+      if (kind === 'streak') return buildStreakSharePost();
+      if (kind === 'challenge') {
+        const challenge = state.challenges[arg];
+        return challenge ? buildChallengeSharePost(challenge) : buildStreakSharePost();
+      }
+      return buildStreakSharePost();
+    }
+
+    function openSharePostModal(value) {
+      document.getElementById('sharePostText').value = value || buildStreakSharePost();
+      updateSharePostCount();
+      document.getElementById('sharePostModal').classList.add('show');
+    }
+
+    function updateSharePostCount() {
+      const text = document.getElementById('sharePostText').value;
+      const length = xPostLength(text);
+      const over = length > 280;
+      const count = document.getElementById('sharePostCount');
+      count.textContent = `${length} / 280（X換算）`;
+      count.classList.toggle('over-limit', over);
+      document.getElementById('sharePostCopyBtn').disabled = over || !text.trim();
+      document.getElementById('sharePostXBtn').disabled = over || !text.trim();
+      document.getElementById('sharePostHint').textContent = over
+        ? '280を超えています。文章を短くしてください'
+        : '自動生成の文章に、体重・体調・就寝／起床時刻は含みません';
+    }
+
+    async function copySharePost(showSuccessToast = true) {
+      const text = document.getElementById('sharePostText').value.trim();
+      if (!text || xPostLength(text) > 280) {
+        showToast('Xの文字数制限内に調整してください');
+        return false;
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          if (showSuccessToast) showToast('X投稿文をコピーしました');
+          return true;
+        } catch (error) {
+          // Clipboard APIが使えない場合は、従来の方法を試す。
+        }
+      }
+      const field = document.getElementById('sharePostText');
+      field.focus();
+      field.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (error) {
+        copied = false;
+      }
+      if (copied) {
+        if (showSuccessToast) showToast('X投稿文をコピーしました');
+        return true;
+      }
+      showToast('自動コピーできませんでした。選択した文章を手動でコピーしてください');
+      return false;
+    }
+
+    async function postShareToX() {
+      const text = document.getElementById('sharePostText').value.trim();
+      if (!text || xPostLength(text) > 280) {
+        showToast('Xの文字数制限内に調整してください');
+        return;
+      }
+      const intentUrl = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+      const popup = window.open(intentUrl, '_blank');
+      if (popup) {
+        popup.opener = null;
+      } else {
+        const copied = await copySharePost(false);
+        if (copied) showToast('Xを開けないため、投稿文をコピーしました');
+      }
+    }
+
     function addDays(dateStr, n) {
       const d = new Date(dateStr + 'T00:00:00');
       d.setDate(d.getDate() + n);
@@ -2407,7 +2605,7 @@
       statBox(ctx, c, 555, 755, '今月の予防薬', st.med ? '済' : '未');
       const genkiLabel = { great: '元気', good: 'ふつう', calm: 'まったり', sick: '不調' }[st.topGenki];
       text(ctx, genkiLabel ? `いちばん多かった元気度：${genkiLabel}` : '元気度：記録なし', 120, 1010, `700 36px ${c.body}`, c.text);
-      cardText = `今週のわんちゃんレポート🐾 さんぽ${st.walks}回・ごはん完食${st.food}日 #TapRhythm #わんちゃんさんぽ`;
+      cardText = buildDogSharePost();
       return canvas;
     }
 
@@ -2440,7 +2638,7 @@
           ctx.fill();
         }
       }
-      cardText = `${n}日連続で記録中🔥 #TapRhythm`;
+      cardText = buildStreakSharePost();
       return canvas;
     }
 
@@ -2473,9 +2671,9 @@
         }
         text(ctx, mdLabel(d.date), x, 812, `700 24px ${c.body}`, c.sub, 'center');
       });
-      text(ctx, pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 910, `800 48px ${c.body}`, c.accent2, 'center');
+      text(ctx, pr.done === 7 || pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 910, `800 48px ${c.body}`, c.accent2, 'center');
       text(ctx, pr.ended ? 'あなたもTapRhythmで続けてみよう' : 'QRコードから、いっしょに参加しよう', 540, 975, `700 32px ${c.body}`, c.sub, 'center');
-      cardText = `7日間「${def.name}」チャレンジ ${pr.done}/7日 達成！ #TapRhythm`;
+      cardText = buildChallengeSharePost(ch);
       return canvas;
     }
 
@@ -2486,6 +2684,7 @@
       }
       try { await document.fonts.ready; } catch (e) {}
       const canvas = kind === 'dog' ? drawDogCard() : kind === 'streak' ? drawStreakCard() : drawChallengeCard(arg);
+      cardText = buildSharePost(kind, arg);
       document.getElementById('cardImage').src = canvas.toDataURL('image/png');
       cardBlob = null;
       canvas.toBlob((b) => { cardBlob = b; }, 'image/png');
@@ -2497,7 +2696,7 @@
         if (cardBlob && navigator.canShare) {
           const file = new File([cardBlob], 'taprhythm.png', { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], text: `${cardText} ${cardUrl}` });
+            await navigator.share({ files: [file], text: cardText });
             return;
           }
         }
@@ -2576,7 +2775,14 @@
 
     function inviteMessage() {
       const ch = state.challenges[inviteIndex];
-      return `TapRhythmで7日間「${CHALLENGES[ch.type].name}」チャレンジ、いっしょにやろう！`;
+      const def = CHALLENGES[ch.type];
+      return `${def.icon} TapRhythmで7日間「${def.name}」チャレンジ、いっしょにやろう！ #TapRhythm`;
+    }
+
+    function openInviteXPost() {
+      const ch = state.challenges[inviteIndex];
+      if (!ch) return;
+      openSharePostModal(buildChallengeSharePost(ch));
     }
 
     async function shareInvite() {
