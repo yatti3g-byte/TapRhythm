@@ -1518,7 +1518,7 @@
       <textarea id="sharePostText" class="share-post-textarea" rows="6" oninput="updateSharePostCount()" aria-label="X投稿文"></textarea>
       <div class="share-post-meta">
         <span id="sharePostCount" aria-live="polite">0 / 280（X換算）</span>
-        <span id="sharePostHint">個人の体重・睡眠・体調は含みません</span>
+        <span id="sharePostHint">自動生成の文章に、体重・体調・就寝／起床時刻は含みません</span>
       </div>
       <div class="share-post-actions" style="display:flex; gap:8px;">
         <button class="mini-btn" id="sharePostCopyBtn" style="flex:1; padding:12px;" onclick="copySharePost()">文章をコピー</button>
@@ -2312,7 +2312,7 @@
     }
 
     function xPostLength(value) {
-      const urlPattern = /https?:\/\/[^\s]+/gu;
+      const urlPattern = /https?:\/\/[A-Za-z0-9\-._~:/?%#@!$&'()*+,;=\[\]]+/gu;
       let count = 0;
       let lastIndex = 0;
       let match;
@@ -2353,7 +2353,7 @@
     function buildChallengeSharePost(challenge) {
       const def = CHALLENGES[challenge.type];
       const progress = challengeProgress(challenge);
-      const status = progress.ended ? (progress.done === 7 ? '達成' : '終了') : '挑戦中';
+      const status = progress.done === 7 ? '達成' : (progress.ended ? '終了' : '挑戦中');
       const question = def.dog
         ? '愛犬との散歩、みんなは1日何回？🐶'
         : '一緒に挑戦する人いる？';
@@ -2395,34 +2395,42 @@
       document.getElementById('sharePostXBtn').disabled = over || !text.trim();
       document.getElementById('sharePostHint').textContent = over
         ? '280を超えています。文章を短くしてください'
-        : '体重・睡眠・体調などの個人情報は含みません';
+        : '自動生成の文章に、体重・体調・就寝／起床時刻は含みません';
     }
 
-    function copySharePost() {
+    async function copySharePost(showSuccessToast = true) {
       const text = document.getElementById('sharePostText').value.trim();
       if (!text || xPostLength(text) > 280) {
         showToast('Xの文字数制限内に調整してください');
-        return;
+        return false;
       }
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast('X投稿文をコピーしました'))
-          .catch(() => {
-            const field = document.getElementById('sharePostText');
-            field.focus();
-            field.select();
-            showToast('文章を選択しました。コピーしてください');
-          });
-        return;
+        try {
+          await navigator.clipboard.writeText(text);
+          if (showSuccessToast) showToast('X投稿文をコピーしました');
+          return true;
+        } catch (error) {
+          // Clipboard APIが使えない場合は、従来の方法を試す。
+        }
       }
       const field = document.getElementById('sharePostText');
       field.focus();
       field.select();
-      const copied = document.execCommand('copy');
-      showToast(copied ? 'X投稿文をコピーしました' : '文章を選択しました。コピーしてください');
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (error) {
+        copied = false;
+      }
+      if (copied) {
+        if (showSuccessToast) showToast('X投稿文をコピーしました');
+        return true;
+      }
+      showToast('自動コピーできませんでした。選択した文章を手動でコピーしてください');
+      return false;
     }
 
-    function postShareToX() {
+    async function postShareToX() {
       const text = document.getElementById('sharePostText').value.trim();
       if (!text || xPostLength(text) > 280) {
         showToast('Xの文字数制限内に調整してください');
@@ -2433,8 +2441,8 @@
       if (popup) {
         popup.opener = null;
       } else {
-        copySharePost();
-        showToast('Xを開けないため、投稿文をコピーしました');
+        const copied = await copySharePost(false);
+        if (copied) showToast('Xを開けないため、投稿文をコピーしました');
       }
     }
 
@@ -2663,7 +2671,7 @@
         }
         text(ctx, mdLabel(d.date), x, 812, `700 24px ${c.body}`, c.sub, 'center');
       });
-      text(ctx, pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 910, `800 48px ${c.body}`, c.accent2, 'center');
+      text(ctx, pr.done === 7 || pr.ended ? 'チャレンジ完了！' : 'チャレンジ中！', 540, 910, `800 48px ${c.body}`, c.accent2, 'center');
       text(ctx, pr.ended ? 'あなたもTapRhythmで続けてみよう' : 'QRコードから、いっしょに参加しよう', 540, 975, `700 32px ${c.body}`, c.sub, 'center');
       cardText = buildChallengeSharePost(ch);
       return canvas;
@@ -2768,8 +2776,7 @@
     function inviteMessage() {
       const ch = state.challenges[inviteIndex];
       const def = CHALLENGES[ch.type];
-      const prompt = def.dog ? '愛犬との散歩、みんなは1日何回？🐶' : '一緒に挑戦する人いる？';
-      return `${def.icon} TapRhythmで7日間「${def.name}」チャレンジ！ ${prompt} #TapRhythm`;
+      return `${def.icon} TapRhythmで7日間「${def.name}」チャレンジ、いっしょにやろう！ #TapRhythm`;
     }
 
     function openInviteXPost() {
