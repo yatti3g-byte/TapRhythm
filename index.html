@@ -2312,7 +2312,7 @@
     }
 
     function xPostLength(value) {
-      const urlPattern = /https?:\\/\\/[^\\s]+/gu;
+      const urlPattern = /https?:\/\/[^\s]+/gu;
       let count = 0;
       let lastIndex = 0;
       let match;
@@ -2334,7 +2334,7 @@
         '愛犬との毎日をTapRhythmで記録👇',
         PUBLIC_URL,
         '#犬のいる暮らし #TapRhythm'
-      ].join('\\n');
+      ].join('\n');
     }
 
     function buildStreakSharePost() {
@@ -2347,7 +2347,7 @@
         'TapRhythmで一緒に記録しよう👇',
         PUBLIC_URL,
         '#習慣化 #TapRhythm'
-      ].join('\\n');
+      ].join('\n');
     }
 
     function buildChallengeSharePost(challenge) {
@@ -2365,7 +2365,7 @@
         'TapRhythmで一緒に挑戦👇',
         link,
         tags
-      ].join('\\n');
+      ].join('\n');
     }
 
     function buildSharePost(kind, arg) {
