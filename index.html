@@ -58,6 +58,8 @@
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Orbitron:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="vendor/qrcode.js" defer></script>
+  <!-- キャラクター（子犬）は StudyDesk と共通。画像とポーズの決め方を /ThinkTrace/shared/ から読む（コピーしない） -->
+  <script src="/ThinkTrace/shared/mascot.js?v=2026121905" defer></script>
   <style>
     :root {
       --bg-main: #0a0e17;
@@ -1056,6 +1058,20 @@
       color: var(--accent);
     }
 
+    /* StudyDesk と共通のキャラクター（かざり） */
+    .tr-mascot {
+      flex: none;
+      width: 54px;
+      height: 64px;
+    }
+
+    .tr-mascot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
     .xp-toast {
       position: fixed;
       top: 76px;
@@ -1207,8 +1223,11 @@
 
       <section class="section" id="dogSection" style="display:none;">
         <div class="section-head">
-          <div class="section-title">🐶 わんちゃんケア</div>
-          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">タップで切替</span>
+          <div>
+            <div class="section-title">🐶 わんちゃんケア</div>
+            <span style="font-size:11px; color:var(--text-sub); font-weight:700;">タップで切替</span>
+          </div>
+          <div class="tr-mascot" id="dogMascot" hidden></div>
         </div>
         <div class="meals-grid" style="margin-bottom:8px;">
           <button class="meal-btn" id="dog-walkAm" onclick="toggleDogWalk('walkAm')">
@@ -1248,6 +1267,7 @@
       <section class="section">
         <div class="section-head">
           <div class="section-title">📊 戦績サマリー</div>
+          <div class="tr-mascot" id="streakMascot" hidden></div>
         </div>
         <div class="kpi-grid">
           <div class="kpi-box">
@@ -2914,6 +2934,37 @@
       document.getElementById('dogCardNote').textContent = state.showDog ? '直近7日のお世話' : 'わんちゃんケアON時';
     }
 
+    // ---------- キャラクター（StudyDesk と共通の子犬） ----------
+    // 画像とポーズの決め方は /ThinkTrace/shared/mascot.js（StudyDeskMascot）を使い、ここにはコピーしない。
+    // 読めないとき（アーティファクト・オフラインなど）は何も出さない。名前は出さない・かざりなので alt=""。
+    function showMascot(el, pose) {
+      if (!el) return;
+      const M = window.StudyDeskMascot;
+      if (!M || !M.POSES.includes(pose)) { el.hidden = true; return; }
+      if (el.dataset.failed) return;
+      if (el.dataset.pose === pose && el.firstChild) { el.hidden = false; return; }
+      M.show(el, pose);
+      el.dataset.pose = pose;
+      const img = el.querySelector('img');
+      if (img) img.addEventListener('error', () => { el.hidden = true; el.dataset.failed = '1'; }, { once: true });
+    }
+
+    // 今日のわんちゃんのお世話（さんぽ朝・夕、ごはん、うんち、元気度）のうち記録できた割合
+    function dogCareRate(log) {
+      const d = (log && log.dog) || {};
+      const items = [d.walkAm, d.walkPm, (d.food || 0) > 0, (d.poop || 0) > 0, !!d.genki];
+      return items.filter(Boolean).length / items.length;
+    }
+
+    function renderMascots() {
+      const M = window.StudyDeskMascot;
+      const dogEl = document.getElementById('dogMascot');
+      if (state.showDog) showMascot(dogEl, M ? M.byRate(dogCareRate(state.logs[state.currentDate])) : '');
+      else if (dogEl) dogEl.hidden = true;
+      // StudyDesk の🔥連続記録の画面と同じく、今日記録していれば happy、まだなら cheer
+      showMascot(document.getElementById('streakMascot'), isStreakDay(state.logs[todayStr(0)]) ? 'happy' : 'cheer');
+    }
+
     function toggleWeightVisibility() {
       state.showWeight = !state.showWeight;
       saveState();
@@ -3150,6 +3201,7 @@
 
       renderDogSection(log);
       renderChallengeBanner();
+      renderMascots();
     }
 
     function renderStatusTab() {
@@ -3363,6 +3415,8 @@
     }
     handleChallengeLink();
     window.addEventListener('hashchange', handleChallengeLink);
+    // キャラクターの部品は後から読み込まれるので、読み終わったら描き直す
+    window.addEventListener('load', renderMascots);
   </script>
 </body>
 </html>

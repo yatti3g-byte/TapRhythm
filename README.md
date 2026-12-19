@@ -37,6 +37,14 @@ GitHub Pages で公開する場合は、リポジトリの **Settings → Pages*
 
 記録はすべてブラウザの `localStorage`（キー: `taprhythm_v1`）に保存され、外部サーバーには送信されません。旧バージョン（LIFE QUEST、キー: `life_quest_family_v1`）のデータは初回起動時に自動で引き継がれます。
 
+## StudyDesk と共通のキャラクター
+
+わんちゃんケアの欄と STATUS の「戦績サマリー」に、StudyDesk（英語学習アプリ集）と同じ子犬のキャラクターを出しています。画像とポーズの決め方はコピーせず、同じサイトの `/ThinkTrace/shared/mascot.js` と `/ThinkTrace/shared/mascot/*.webp` をそのまま読み込みます（StudyDesk 側で絵を変えると、こちらにも反映されます）。読み込めないとき（オフライン・claude.ai のアーティファクトなど）はキャラクターを出さず、ほかの機能はそのまま使えます。
+
+- わんちゃんケア：今日のお世話（朝さんぽ・夕さんぽ・ごはん・うんち・元気度）の記録が8割以上で `happy`、5割以上で `sit`、それより下は `cheer`
+- 戦績サマリー：今日の記録が連続記録に数えられていれば `happy`、まだなら `cheer`
+- ヘッダー・お知らせ・シェアカードには出しません（StudyDesk のルールに合わせています）
+
 ## 使用ライブラリ
 
 - [Chart.js](https://www.chartjs.org/) 4.4.1（CDN）
