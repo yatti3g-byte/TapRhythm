@@ -755,6 +755,19 @@
       box-shadow: var(--shadow);
     }
 
+    .modal-x {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px -8px 0;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
     .cat-tabs {
       display: flex;
       gap: 6px;
@@ -1433,11 +1446,11 @@
   </div>
 
   <!-- カタログモーダル -->
-  <div class="modal-backdrop" id="catalogModal" onclick="backdropClose(event, 'catalogModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="クエストカタログ">
       <div class="section-head">
         <div class="section-title">📚 クエストカタログ</div>
-        <button class="mini-btn" onclick="closeModal('catalogModal')">閉じる</button>
+        <button class="modal-x" onclick="closeModal('catalogModal')" aria-label="閉じる">✕</button>
       </div>
       <div class="cat-tabs" id="catTabs"></div>
       <div class="catalog-grid" id="catalogGrid"></div>
@@ -1445,16 +1458,16 @@
   </div>
 
   <!-- 時刻ピッカー -->
-  <div class="modal-backdrop" id="timePickerModal" onclick="backdropClose(event, 'timePickerModal')">
-    <div class="modal-card" id="timePickerContent"></div>
+  <div class="modal-backdrop" id="timePickerModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="時刻をえらぶ" id="timePickerContent"></div>
   </div>
 
   <!-- 体重テンキー -->
-  <div class="modal-backdrop" id="weightPadModal" onclick="backdropClose(event, 'weightPadModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="weightPadModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="体重を入力">
       <div class="section-head">
         <div class="section-title">⚖️ 体重を入力</div>
-        <button class="mini-btn" onclick="closeModal('weightPadModal')">閉じる</button>
+        <button class="modal-x" onclick="closeModal('weightPadModal')" aria-label="閉じる">✕</button>
       </div>
       <div class="pad-display"><span id="weightPadDisplay">60.0</span><span style="font-size:16px;"> kg</span></div>
       <div class="picker-label" style="text-align:center;">数字だけでOK（例：7 → 5 → 3 で 75.3kg）</div>
@@ -1476,8 +1489,8 @@
   </div>
 
   <!-- デモデータ確認モーダル -->
-  <div class="modal-backdrop" id="demoConfirmModal" onclick="backdropClose(event, 'demoConfirmModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="demoConfirmModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="デモデータの確認">
       <div class="section-title" style="margin-bottom:8px;">✨ デモデータを読み込みますか？</div>
       <div id="demoConfirmText" style="font-size:13px; line-height:1.7; color:var(--text-sub); font-weight:700; margin-bottom:14px;"></div>
       <div style="display:flex; gap:8px;">
@@ -1488,16 +1501,16 @@
   </div>
 
   <!-- チュートリアルモーダル -->
-  <div class="modal-backdrop" id="tutorialModal" onclick="if (event.target.id === 'tutorialModal') closeTutorial()">
-    <div class="modal-card" id="tutorialContent"></div>
+  <div class="modal-backdrop" id="tutorialModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="はじめかたガイド" id="tutorialContent"></div>
   </div>
 
   <!-- シェアカード -->
-  <div class="modal-backdrop" id="cardModal" onclick="backdropClose(event, 'cardModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="シェアカード">
       <div class="section-head">
         <div class="section-title">📸 シェアカード</div>
-        <button class="mini-btn" onclick="closeModal('cardModal')">閉じる</button>
+        <button class="modal-x" onclick="closeModal('cardModal')" aria-label="閉じる">✕</button>
       </div>
       <img id="cardImage" class="card-image" alt="シェアカード" />
       <div class="picker-label" style="text-align:center;">保存できないときは、画像を長押しして保存してください</div>
@@ -1510,11 +1523,11 @@
   </div>
 
   <!-- 友だちを誘う -->
-  <div class="modal-backdrop" id="inviteModal" onclick="backdropClose(event, 'inviteModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="inviteModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="友だちを誘う">
       <div class="section-head">
         <div class="section-title">🤝 友だちを誘う</div>
-        <button class="mini-btn" onclick="closeModal('inviteModal')">閉じる</button>
+        <button class="modal-x" onclick="closeModal('inviteModal')" aria-label="閉じる">✕</button>
       </div>
       <div id="inviteTitle" style="font-size:15px; font-weight:800; margin-bottom:8px;"></div>
       <div class="link-box" id="inviteLink"></div>
@@ -1528,11 +1541,11 @@
   </div>
 
   <!-- X投稿文のプレビュー -->
-  <div class="modal-backdrop" id="sharePostModal" onclick="backdropClose(event, 'sharePostModal')">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="sharePostModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="X投稿文">
       <div class="section-head">
         <div class="section-title">𝕏 投稿文</div>
-        <button class="mini-btn" onclick="closeModal('sharePostModal')">閉じる</button>
+        <button class="modal-x" onclick="closeModal('sharePostModal')" aria-label="閉じる">✕</button>
       </div>
       <div class="picker-label">実績に合わせた文章です。投稿前に自由に編集できます。</div>
       <textarea id="sharePostText" class="share-post-textarea" rows="6" oninput="updateSharePostCount()" aria-label="X投稿文"></textarea>
@@ -1548,10 +1561,134 @@
   </div>
 
   <!-- チャレンジ参加 -->
-  <div class="modal-backdrop" id="joinModal" onclick="backdropClose(event, 'joinModal')">
-    <div class="modal-card" id="joinContent"></div>
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="チャレンジに参加" id="joinContent"></div>
   </div>
 
+  <script>
+/* ポップアップの閉じ方（DugoutTools の shared/popup.v1.js と同じ動き。このページだけで動くように、中に入れている）
+ *   PopupClose.watch(要素, { isOpen, close, outside })
+ * - 戻る（Android の戻るボタン・iPhone のスワイプなど）と Esc は、いちばん上のポップアップだけを閉じる。もう一度戻ると前のページへ
+ * - 見る・選ぶ画面は、外側（暗い所）を押しても閉じる。入力・確認の画面は outside: false で閉じない
+ * - 開くと履歴を1つ足し（アドレスは変えない）、✕ などで閉じたら戻す。閉じたら、開く前に押したボタンへフォーカスを戻す */
+(function () {
+  'use strict';
+  var items = [], stack = [], depth = 0, moving = 0, timer = 0, leaving = 0, scrollMode = 'auto', lastOutside = null;
+  var KEY = 'popupDepth', on = !!(window.history && history.pushState);
+
+  function stateDepth() { var s = history.state; return s && typeof s === 'object' && s[KEY] > 0 ? s[KEY] : 0; }
+  function push() {
+    var s = history.state && typeof history.state === 'object' ? Object.assign({}, history.state) : {};
+    // 足す前の場所にも 0 の印を付ける（印のない場所へ動いたら、戻るではなく、ページの中のリンク #… で進んだとわかる）
+    try {
+      if (!(KEY in s)) { s[KEY] = 0; history.replaceState(s, ''); }
+      // 履歴を戻したときに、ブラウザがスクロールの位置を開く前に戻さないようにする（閉じるときにアプリが動かした位置を保つ）
+      if (!depth) { scrollMode = history.scrollRestoration; history.scrollRestoration = 'manual'; }
+      s[KEY] = depth + 1; history.pushState(s, ''); depth++; return true;
+    } catch (e) { on = false; return false; }
+  }
+  // 履歴に足した数を、開いているポップアップの数にそろえる
+  function settle() {
+    if (!on || moving || leaving) return;
+    while (depth < stack.length) if (!push()) return;
+    // 閉じてすぐ別のポップアップを開くことがあるので、少し待ってから戻す
+    if (depth > stack.length && !timer) timer = setTimeout(function () {
+      timer = 0;
+      if (moving || leaving || depth <= stack.length) return;
+      var n = depth - stack.length;
+      // 戻る処理の知らせ（popstate）が来ないときのために、時間でも元に戻す
+      moving = setTimeout(function () { moving = 0; depth = stateDepth(); settle(); }, 1000);
+      history.go(-n);
+    }, 0);
+  }
+  function inside(el, node) { return !!node && (el === node || el.contains(node)); }
+  function opened(it, heir) {
+    stack.push(it);
+    // ポップアップを閉じて、すぐ別のポップアップを開いたときは、もとのボタンを引きつぐ
+    it.opener = heir && inside(heir.el, lastOutside) ? heir.opener : lastOutside;
+    if (!inside(it.el, document.activeElement)) {
+      var box = it.el.matches('[role="dialog"]') ? it.el : it.el.querySelector('[role="dialog"]') || it.el;
+      if (!box.hasAttribute('tabindex')) { box.tabIndex = -1; box.style.outline = 'none'; }
+      try { box.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function closed(it) {
+    if (stack.indexOf(it) < 0) return;
+    stack.splice(stack.indexOf(it), 1);
+    var a = document.activeElement, o = it.opener;
+    // アプリが先に別の所へフォーカスを移していたら、さわらない
+    if ((!a || a === document.body || inside(it.el, a)) && o && o.isConnected) { try { o.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function sync() {
+    var gone = null;
+    items.forEach(function (it) { if (stack.indexOf(it) >= 0 && !it.isOpen()) { closed(it); gone = it; } });
+    items.forEach(function (it) { if (it.isOpen() && stack.indexOf(it) < 0) opened(it, gone); });
+    settle();
+  }
+  function top() { return stack[stack.length - 1]; }
+
+  function watch(el, opt) {
+    if (!el || !opt || typeof opt.close !== 'function') return;
+    var it = { el: el, close: opt.close, outside: opt.outside === undefined ? true : opt.outside, opener: null,
+      isOpen: opt.isOpen || function () { return !el.hidden && !el.classList.contains('hidden'); } };
+    items.push(it);
+    new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+    el.addEventListener('click', function (e) {
+      if (e.target !== el || !it.isOpen()) return;
+      if (typeof it.outside === 'function' ? it.outside() : it.outside) { it.close(); sync(); }
+    });
+    sync();
+  }
+
+  function remember(e) {
+    var t = e.target && e.target.closest && e.target.closest('button,a,summary,input,select,textarea,[tabindex],[role="button"]');
+    if (t && !stack.some(function (it) { return inside(it.el, t); })) lastOutside = t;
+    // ポップアップの上に別のポップアップを開くとき
+    else if (t && stack.length) lastOutside = t;
+  }
+  document.addEventListener('click', remember, true);
+  document.addEventListener('focusin', function (e) { if (!stack.length) remember(e); }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.isComposing) return;
+    sync();
+    var it = top(); if (!it) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    it.close(); sync();
+  }, true);
+
+  window.addEventListener('popstate', function () {
+    depth = stateDepth();
+    if (!depth && KEY in (history.state || {})) history.scrollRestoration = scrollMode;
+    if (moving) { clearTimeout(moving); moving = 0; settle(); return; } // この部品が戻した分
+    // 開いたまま #… のリンクで進んだとき：閉じずに、アプリの hashchange の処理（別のカードを開くなど）に任せる
+    if (stack.length && location.hash && !(history.state && typeof history.state === 'object' && KEY in history.state)) { setTimeout(sync, 50); return; }
+    while (stack.length > depth) {
+      var it = top();
+      it.close();
+      if (it.isOpen()) break; // 閉じなかった（アプリが止めた）ときは、下の sync で履歴を足し直す
+      closed(it);
+    }
+    sync();
+  });
+
+  // 閉じるのと同時に別のページへ移る・読み込み直すとき：ここで履歴を戻すと、その移動を取り消してしまうので戻さない。
+  // 残った分は、このページにもどったとき（load・pageshow）に戻す。移動しなかったとき（ダウンロードなど）は、少し待って戻す
+  function stay() { clearTimeout(leaving); leaving = 0; settle(); }
+  function leave() { clearTimeout(leaving); leaving = setTimeout(stay, 3000); }
+  window.addEventListener('beforeunload', leave);
+  if (window.navigation && navigation.addEventListener) navigation.addEventListener('navigate', function (e) {
+    if (e.navigationType !== 'traverse' && !e.hashChange && !e.destination.sameDocument && e.downloadRequest == null) leave();
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { depth = stateDepth(); stay(); } });
+
+  // 開いたまま読み込み直したとき：ポップアップはもう無いので、足した分を戻す
+  if (on) depth = stateDepth();
+  if (depth) window.addEventListener('load', function () { settle(); });
+
+  window.PopupClose = { watch: watch, sync: sync };
+})();
+  </script>
   <script>
     const STORAGE_KEY = 'taprhythm_v1';
     const LEGACY_STORAGE_KEYS = ['life_quest_family_v1'];
@@ -1931,7 +2068,7 @@
       box.innerHTML = `
         <div class="section-head">
           <div class="section-title">${title}</div>
-          <button class="mini-btn" onclick="closeModal('timePickerModal')">閉じる</button>
+          <button class="modal-x" onclick="closeModal('timePickerModal')" aria-label="閉じる">✕</button>
         </div>
         <div class="picker-label">① 時をえらぶ</div>
         <div class="time-grid">
@@ -3009,10 +3146,6 @@
       document.getElementById(id).classList.remove('show');
     }
 
-    function backdropClose(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
     function renderCatalog() {
       const cats = ['すべて', '朝・覚醒', '食事・減量', '運動・代謝', '夜・睡眠', 'キッズ・家族', 'わんちゃん'];
       const tabsEl = document.getElementById('catTabs');
@@ -3301,7 +3434,7 @@
 
     function renderTutorial() {
       const box = document.getElementById('tutorialContent');
-      const closeRow = `<div style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button class="mini-btn" onclick="closeTutorial()">閉じる</button></div>`;
+      const closeRow = `<div style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button class="modal-x" onclick="closeTutorial()" aria-label="閉じる">✕</button></div>`;
       if (state.tutStep === 1) {
         box.innerHTML = closeRow + `
           <div style="font-family:var(--font-display); font-size:20px; font-weight:800; margin-bottom:4px;">Tap<span style="color:var(--accent);">Rhythm</span> へようこそ</div>
@@ -3405,6 +3538,14 @@
       if (document.getElementById('tab-status').style.display !== 'none') renderStatusTab();
       if (document.getElementById('tab-custom').style.display !== 'none') renderCustomTab();
     }
+
+    // 外側を押しても閉じるのは、見る・選ぶ画面だけ（入力や確認の途中のものを消さないため）
+    const OUTSIDE_CLOSE = ['catalogModal', 'cardModal', 'inviteModal'];
+    document.querySelectorAll('.modal-backdrop').forEach((el) => PopupClose.watch(el, {
+      isOpen: () => el.classList.contains('show'),
+      close: () => (el.id === 'tutorialModal' ? closeTutorial() : closeModal(el.id)),
+      outside: OUTSIDE_CLOSE.includes(el.id)
+    }));
 
     loadState();
     migrateLogs();
